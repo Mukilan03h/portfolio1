@@ -1,10 +1,10 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useRef } from 'react'
+import { motion, useScroll } from 'motion/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowUpRight, Check, Copy, Plus } from 'lucide-react'
-import { experience, services } from '../../lib/data'
-import { MARQUEE, STACK, TECH } from '../../lib/tech'
+import { ArrowUpRight, GraduationCap } from 'lucide-react'
+import { education, experience, focus } from '../../lib/data'
+import { STACK, TECH } from '../../lib/tech'
 import { MaskText, Reveal } from '../bits'
 import { TechLogo } from '../bits/TechLogo'
 
@@ -14,9 +14,8 @@ export function Label({ children, dark }: { children: React.ReactNode; dark?: bo
   return <p className={`font-mono text-xs uppercase tracking-[0.18em] ${dark ? 'text-white/60' : 'text-ink/65'}`}>// {children}</p>
 }
 
-/* ---------- About ---------- */
-const LEAD = "I'm Karmukilan, an AI engineer specialising in agentic systems, LLM engineering and enterprise AI."
-const FOCUS = ['Agentic AI', 'LLM Engineering', 'Enterprise AI', 'RAG Systems', 'Model Serving', 'Automation']
+/* ---------- About: who I am + what I do (the only place the themes are listed) ---------- */
+const LEAD = "I'm Karmukilan, an AI/ML developer specialising in agentic systems, LLM engineering and enterprise AI."
 
 export function About() {
   const ref = useRef<HTMLParagraphElement>(null)
@@ -49,11 +48,8 @@ export function About() {
               <span key={i}>{w} </span>
             ))}
           </p>
-          <Reveal delay={0.1} className="mt-5 space-y-4 text-[17px] leading-relaxed text-ink/65 md:text-lg">
-            <p>
-              I build the parts that turn models into products: retrieval pipelines that ground every answer in a source, document intelligence for messy real-world files, multi-agent workflows that take real actions, and the GPU serving underneath them.
-            </p>
-            <p>I care about AI that is capable, reliable and efficient, from the infrastructure up to the interface.</p>
+          <Reveal delay={0.1} className="mt-5 text-[17px] leading-relaxed text-ink/65 md:text-lg">
+            I care about AI that is capable, reliable and efficient, from the infrastructure up to the interface. That means giving the unglamorous parts as much attention as the model: evaluation, latency, fallbacks and the human review steps that make a system trustworthy.
           </Reveal>
           <Reveal delay={0.2} className="mt-8">
             <a href="#projects" className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition hover:bg-accent">
@@ -64,19 +60,20 @@ export function About() {
         </div>
       </div>
 
-      <div className="mt-20 grid grid-cols-2 border-t border-ink/10 md:grid-cols-3">
-        {FOCUS.map((f, i) => (
+      <div className="mt-20 grid gap-px overflow-hidden rounded-[24px] border border-ink/10 bg-ink/10 sm:grid-cols-2 lg:grid-cols-3">
+        {focus.map((f, i) => (
           <motion.div
-            key={f}
-            initial={{ opacity: 0, y: 24 }}
+            key={f.title}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-10% 0px' }}
-            transition={{ delay: i * 0.07, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="group relative flex items-baseline gap-3 border-b border-ink/10 py-6 pr-4 md:py-8"
+            transition={{ delay: (i % 3) * 0.08, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="group relative bg-white p-7 md:p-8"
           >
+            <span className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover:scale-x-100" />
             <span className="font-mono text-xs text-accent">0{i + 1}</span>
-            <span className="text-xl font-semibold tracking-tight transition duration-300 group-hover:translate-x-1 group-hover:text-accent md:text-2xl">{f}</span>
-            <span className="absolute bottom-[-1px] left-0 h-px w-0 bg-accent transition-all duration-500 group-hover:w-full" />
+            <h3 className="mt-3 text-xl font-semibold tracking-tight md:text-2xl">{f.title}</h3>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink/65">{f.text}</p>
           </motion.div>
         ))}
       </div>
@@ -84,228 +81,97 @@ export function About() {
   )
 }
 
-/* ---------- Services ---------- */
-export function Services() {
-  return (
-    <section id="services" className="mx-auto max-w-[1280px] px-3 md:px-6">
-      <div className="rounded-[28px] bg-mist px-5 py-16 md:px-12 md:py-24">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <Label>What I build</Label>
-            <MaskText className="mt-3 max-w-xl text-4xl font-semibold leading-tight tracking-tight md:text-6xl" text="AI systems, end to end." />
-          </div>
-          <Reveal className="max-w-sm text-ink/60">From the first PDF ingested to the answer on screen, I design and build each layer.</Reveal>
-        </div>
-        <div className="mt-12 divide-y divide-ink/10 border-y border-ink/10">
-          {services.map((s, i) => (
-            <Reveal key={s.title} delay={i * 0.04}>
-              <div className="group relative grid items-center gap-3 py-6 md:grid-cols-[64px_1fr_1.3fr] md:gap-6 md:py-8">
-                <span className="absolute inset-0 origin-bottom scale-y-0 rounded-2xl bg-white shadow-[0_10px_40px_-20px_rgba(47,107,255,0.5)] transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-y-100" />
-                <span className="relative font-mono text-sm text-accent md:pl-4">0{i + 1}</span>
-                <h3 className="relative text-2xl font-semibold tracking-tight md:text-[1.7rem]">{s.title}</h3>
-                <p className="relative text-ink/60 md:pr-4">{s.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------- Tech stack: real logos ---------- */
+/* ---------- Tech stack: one row per group, each tool once ---------- */
 export function TechStack() {
-  const row = [...MARQUEE, ...MARQUEE]
   return (
-    <section id="stack" className="mx-auto max-w-[1280px] px-5 py-24 md:px-12 md:py-32">
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <div>
+    <section id="stack" className="mx-auto max-w-[1280px] px-3 md:px-6">
+      <div className="grid gap-10 rounded-[28px] bg-mist px-5 py-16 md:px-12 md:py-20 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+        <div className="lg:sticky lg:top-28 lg:self-start">
           <Label>Tech stack</Label>
           <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl" text="Tools I ship with" />
         </div>
-        <Reveal className="max-w-sm text-ink/60">Everything here is on my resume and used in real work.</Reveal>
-      </div>
-
-      <div className="mt-10 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
-        <div className="marquee gap-3 py-2" style={{ '--dur': '50s' } as React.CSSProperties}>
-          {row.map((k, i) => (
-            <span key={i} className="flex shrink-0 items-center gap-2.5 rounded-full border border-ink/10 bg-white px-4 py-2.5">
-              <TechLogo id={k} size={20} tile={false} />
-              <span className="text-sm font-medium">{TECH[k].name}</span>
-            </span>
+        <div className="divide-y divide-ink/10 border-y border-ink/10">
+          {STACK.map((g, gi) => (
+            <div key={g.title} className="grid gap-4 py-6 sm:grid-cols-[170px_1fr] sm:items-center">
+              <Reveal delay={gi * 0.03} y={16}>
+                <h3 className="font-semibold">{g.title}</h3>
+              </Reveal>
+              <div className="flex flex-wrap gap-2.5">
+                {g.keys.map((k, ki) => (
+                  <motion.span
+                    key={k}
+                    initial={{ opacity: 0, scale: 0.7, y: 10 }}
+                    whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-8% 0px' }}
+                    transition={{ delay: 0.1 + ki * 0.06, type: 'spring', stiffness: 280, damping: 20 }}
+                    whileHover={{ y: -3 }}
+                    className="flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-ink/5 transition-shadow hover:shadow-md"
+                  >
+                    <TechLogo id={k} size={18} />
+                    <span className="text-sm font-medium">{TECH[k].name}</span>
+                  </motion.span>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </div>
-
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {STACK.map((g, gi) => (
-          <Reveal key={g.title} delay={(gi % 4) * 0.05}>
-            <div className="h-full rounded-2xl border border-ink/10 p-5 transition hover:border-accent/40 hover:shadow-[0_20px_50px_-30px_rgba(47,107,255,0.6)]">
-              <h3 className="font-semibold">{g.title}</h3>
-              <div className="mt-4 grid grid-cols-3 gap-2">
-                {g.keys.map((k, ki) => (
-                  <motion.div
-                    key={k}
-                    initial={{ opacity: 0, scale: 0.6, y: 12 }}
-                    whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-8% 0px' }}
-                    transition={{ delay: 0.15 + ki * 0.06, type: 'spring', stiffness: 260, damping: 18 }}
-                    className="group flex flex-col items-center gap-2 rounded-xl bg-mist px-1 py-3 text-center transition-colors hover:bg-white hover:shadow-md"
-                  >
-                    <span className="text-ink/60 transition group-hover:-translate-y-0.5 group-hover:scale-110">
-                      <TechLogo id={k} size={32} tile={false} />
-                    </span>
-                    <span className="line-clamp-1 text-[11px] text-ink/65">{TECH[k].name}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-        ))}
-      </div>
     </section>
   )
 }
 
-/* ---------- Code window: patterns from my work (simplified) ---------- */
-const FILES: Record<string, string> = {
-  'agent.py': `# LangGraph: route -> retrieve -> verify -> answer
-from langgraph.graph import StateGraph, END
-
-graph = StateGraph(AgentState)
-graph.add_node("router", route_intent)
-graph.add_node("retrieve", hybrid_retrieve)   # semantic + keyword
-graph.add_node("verify", check_grounding)     # every claim needs a source
-graph.add_node("answer", generate_with_citations)
-
-graph.set_entry_point("router")
-graph.add_conditional_edges("router", pick_path, {"docs": "retrieve", "human": END})
-graph.add_edge("retrieve", "verify")
-graph.add_conditional_edges("verify", grounded, {True: "answer", False: "retrieve"})
-graph.add_edge("answer", END)
-
-agent = graph.compile(checkpointer=memory)`,
-}
-const KW = /\b(from|import|def|return|async|await|for|in|if|else|True|False|None|lambda|with|as)\b/
-function highlight(line: string) {
-  const out: React.ReactNode[] = []
-  const re = /(#.*$)|("[^"]*"|'[^']*')|(@\w+(?:\.\w+)*)|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()|\b(from|import|def|return|async|await|for|in|if|else|True|False|None|with|as)\b/g
-  let last = 0
-  let m: RegExpExecArray | null
-  while ((m = re.exec(line))) {
-    if (m.index > last) out.push(line.slice(last, m.index))
-    const [t] = m
-    const cls = m[1] ? 'text-white/60 italic' : m[2] ? 'text-emerald-300' : m[3] ? 'text-amber-300' : m[4] ? 'text-orange-300' : m[5] ? 'text-sky-300' : KW.test(t) ? 'text-fuchsia-300' : ''
-    out.push(
-      <span key={m.index} className={cls}>
-        {t}
-      </span>,
-    )
-    last = m.index + t.length
-  }
-  if (last < line.length) out.push(line.slice(last))
-  return out
-}
-
-export function CodeShowcase() {
-  const tab = 'agent.py'
-  const [copied, setCopied] = useState(false)
-  const lines = FILES[tab].split('\n')
-  return (
-    <section id="code" className="mx-auto max-w-[1280px] px-3 md:px-6">
-      <div className="grid gap-10 rounded-[28px] bg-ink px-5 py-16 text-white md:px-12 md:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-center [&>*]:min-w-0">
-        <div>
-          <Label dark>How I build</Label>
-          <MaskText className="mt-3 text-4xl font-semibold leading-tight tracking-tight md:text-5xl" text="Agents that check their *sources.*" accentClass="text-accent-light" />
-          <Reveal className="mt-5 max-w-md text-white/60">
-            The pattern behind my enterprise search and document agents: route the question, retrieve with access control, verify grounding, then answer with citations, all behind a FastAPI service.
-          </Reveal>
-          <p className="mt-6 font-mono text-[11px] text-white/60">Simplified example. Production code is private.</p>
-        </div>
-        <Reveal>
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b1020] shadow-[0_40px_100px_-40px_rgba(47,107,255,0.6)]">
-            <div className="flex items-center justify-between border-b border-white/10 pr-3">
-              <div className="flex items-center gap-2 px-4 py-3">
-                <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-                <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-                <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-                <span className="ml-3 flex items-center gap-2 font-mono text-xs text-white/80">
-                  <TechLogo id="python" size={13} tile={false} /> {tab}
-                </span>
-              </div>
-              <button
-                onClick={() => {
-                  navigator.clipboard?.writeText(FILES[tab]).then(() => {
-                    setCopied(true)
-                    setTimeout(() => setCopied(false), 1400)
-                  })
-                }}
-                className="grid h-8 w-8 place-items-center rounded-lg text-white/60 transition hover:bg-white/10 hover:text-white"
-                aria-label="Copy code"
-              >
-                {copied ? <Check size={14} /> : <Copy size={14} />}
-              </button>
-            </div>
-            <AnimatePresence mode="wait">
-              <motion.pre key={tab} tabIndex={0} aria-label={`${tab} example`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-x-auto p-5 font-mono text-[12.5px] leading-[1.75] text-white/85">
-                {lines.map((l, i) => (
-                  <Fragment key={i}>
-                    <span data-n={i + 1} className="mr-5 inline-block w-5 select-none text-right text-white/25 before:content-[attr(data-n)]" />
-                    {highlight(l)}
-                    {'\n'}
-                  </Fragment>
-                ))}
-              </motion.pre>
-            </AnimatePresence>
-          </div>
-        </Reveal>
-      </div>
-    </section>
-  )
-}
-
-/* ---------- Experience ---------- */
+/* ---------- Experience: open timeline, education as the last entry ---------- */
 export function Experience() {
-  const [open, setOpen] = useState(0)
+  const ref = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 60%'] })
   return (
-    <section id="experience" className="mx-auto grid max-w-[1280px] gap-8 px-5 py-24 md:grid-cols-[1fr_2fr] md:px-12 md:py-32">
-      <div>
-        <Label>Experience</Label>
-        <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl" text="Where I've worked" />
-      </div>
-      <div className="border-t border-ink/10">
-        {experience.map((e, i) => (
-          <Reveal key={e.company} delay={i * 0.06} className="border-b border-ink/10">
-            <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 py-7 text-left">
-              <div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{e.company}</h3>
-                  {e.current && <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-2">Current</span>}
-                </div>
-                <p className="mt-1 text-ink/65">
-                  {e.role} · {e.period} · {e.place}
-                </p>
+    <section id="experience" className="mx-auto max-w-[1280px] px-5 py-24 md:px-12 md:py-32">
+      <Label>Experience</Label>
+      <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl" text="Where I've worked" />
+      <div ref={ref} className="relative mt-14">
+        <div className="absolute bottom-0 left-[7px] top-2 w-px bg-ink/10 md:left-[203px]" />
+        <motion.div style={{ scaleY: scrollYProgress }} className="absolute bottom-0 left-[7px] top-2 w-px origin-top bg-accent md:left-[203px]" />
+        {experience.map((e) => (
+          <div key={e.company} className="relative grid gap-3 pb-14 pl-8 md:grid-cols-[180px_1fr] md:gap-12 md:pl-0">
+            <span className="absolute left-0 top-1.5 grid h-[15px] w-[15px] place-items-center rounded-full border border-accent bg-white md:left-[196px]">
+              <span className={`h-[7px] w-[7px] rounded-full bg-accent ${e.current ? 'animate-pulse' : ''}`} />
+            </span>
+            <Reveal y={16} className="font-mono text-sm text-ink/65 md:pt-0.5 md:text-right">
+              {e.period}
+            </Reveal>
+            <Reveal delay={0.08} className="md:pl-8">
+              <div className="flex flex-wrap items-center gap-3">
+                <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{e.company}</h3>
+                {e.current && <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-2">Current</span>}
               </div>
-              <motion.span animate={{ rotate: open === i ? 45 : 0 }} className={`grid h-11 w-11 shrink-0 place-items-center rounded-full transition ${open === i ? 'bg-accent text-white' : 'bg-mist'}`}>
-                <Plus size={18} />
-              </motion.span>
-            </button>
-            <AnimatePresence initial={false}>
-              {open === i && (
-                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden">
-                  <ul className="space-y-2.5 pb-8">
-                    {e.points.map((p) => (
-                      <li key={p} className="flex gap-3 text-ink/70">
-                        <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </Reveal>
+              <p className="mt-1 text-ink/65">
+                {e.role} · {e.place}
+              </p>
+              <ul className="mt-5 max-w-3xl space-y-2.5">
+                {e.points.map((p) => (
+                  <li key={p} className="flex gap-3 text-ink/75">
+                    <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          </div>
         ))}
+        <div className="relative grid gap-3 pl-8 md:grid-cols-[180px_1fr] md:gap-12 md:pl-0">
+          <span className="absolute left-0 top-1.5 grid h-[15px] w-[15px] place-items-center rounded-full border border-ink/30 bg-white md:left-[196px]">
+            <GraduationCap size={9} className="text-ink/60" />
+          </span>
+          <Reveal y={16} className="font-mono text-sm text-ink/65 md:pt-0.5 md:text-right">
+            {education.period}
+          </Reveal>
+          <Reveal delay={0.08} className="md:pl-8">
+            <h3 className="text-xl font-semibold tracking-tight md:text-2xl">{education.degree}</h3>
+            <p className="mt-1 text-ink/65">
+              {education.school} · <span className="font-medium text-ink">{education.score}</span>
+            </p>
+          </Reveal>
+        </div>
       </div>
     </section>
   )

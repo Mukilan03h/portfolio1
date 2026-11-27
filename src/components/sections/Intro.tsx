@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRight, Mail, Menu, X } from 'lucide-react'
-import { TechLogo } from '../bits/TechLogo'
 import { Github, Linkedin } from '../bits/brand'
-import { TECH } from '../../lib/tech'
 import { profile } from '../../lib/data'
 import { CountUp, SplitText } from '../bits'
 
@@ -89,54 +87,10 @@ export function Nav() {
   )
 }
 
-/* ---------- "EXP in" tool card ---------- */
-const EXP = ['python', 'fastapi', 'langgraph', 'langchain', 'vllm', 'nvidia', 'huggingface', 'docker', 'postgresql']
-function ExpCard() {
-  const [on, setOn] = useState(2)
-  useEffect(() => {
-    const id = setInterval(() => setOn((v) => (v + 1) % EXP.length), 1800)
-    return () => clearInterval(id)
-  }, [])
-  return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md">
-      <div className="text-center text-xs text-white/70">EXP in :</div>
-      <div className="mt-3 grid grid-cols-3 gap-2.5">
-        {EXP.map((k, i) => (
-          <motion.span
-            key={k}
-            title={TECH[k].name}
-            animate={{ scale: on === i ? 1.12 : 1, boxShadow: on === i ? '0 0 0 2px #7ea6ff, 0 8px 24px -6px rgba(126,166,255,0.8)' : '0 0 0 0px rgba(0,0,0,0)' }}
-            transition={{ duration: 0.35 }}
-            className="rounded-[28%]"
-          >
-            <TechLogo id={k} size={20} />
-          </motion.span>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function Role() {
-  const [i, setI] = useState(0)
-  useEffect(() => {
-    const id = setInterval(() => setI((v) => (v + 1) % profile.roles.length), 2600)
-    return () => clearInterval(id)
-  }, [])
-  return (
-    <AnimatePresence mode="wait">
-      <motion.span key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }} className="caret inline-block text-white">
-        {profile.roles[i].toLowerCase()}
-      </motion.span>
-    </AnimatePresence>
-  )
-}
-
 /* ---------- Hero: dark rounded panel ---------- */
 const STATS = [
-  { v: 2, s: '+', l: 'Years of experience' },
+  { v: 2, s: '+', l: 'Years building AI', d: 0 },
   { v: 5, s: '+', l: 'AI systems shipped' },
-  { v: 8.6, s: '', l: 'CGPA, B.Tech AI & DS', d: 1 },
 ]
 
 export function Hero() {
@@ -185,10 +139,6 @@ export function Hero() {
         </motion.div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[38%] bg-gradient-to-t from-ink via-ink/70 to-transparent" />
 
-        {/* top-right tools */}
-        <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="absolute right-5 top-5 hidden md:block lg:right-8 lg:top-8">
-          <ExpCard />
-        </motion.div>
 
         {/* copy */}
         <motion.div style={{ y: textY, opacity: textO }} className="relative px-6 pt-14 md:px-12 md:pt-0 md:my-auto">
@@ -203,9 +153,6 @@ export function Hero() {
               <SplitText text="Developer" delay={0.6} />
             </span>
           </h1>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-5 font-mono text-sm text-white/60 md:text-base">
-            <span className="text-accent-light">$</span> whoami <span className="text-white/30">→</span> <Role />
-          </motion.div>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} className="mt-8 flex items-center gap-4">
             <a href="#contact" className="group inline-flex items-center gap-1.5 rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-white transition hover:bg-white">
               Hire Me <ArrowUpRight size={16} className="transition group-hover:rotate-45" />
@@ -243,7 +190,7 @@ export function Hero() {
               )
             })}
           </div>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.25 }} className="grid grid-cols-3 gap-4 md:gap-10">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.25 }} className="grid grid-cols-2 gap-6 md:gap-10">
             {STATS.map((s) => (
               <div key={s.l} className="border-b border-white/20 pb-2 md:w-36">
                 <CountUp to={s.v} decimals={s.d ?? 0} suffix={s.s} className="text-3xl font-medium md:text-4xl" />

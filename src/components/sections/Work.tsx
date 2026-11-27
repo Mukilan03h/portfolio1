@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'motion/react'
-import { ArrowUpRight, Check, Copy, Download, GraduationCap, Mail, Phone } from 'lucide-react'
-import { education, profile, projects } from '../../lib/data'
+import { ArrowUpRight, Check, Copy, Download, Mail, Phone } from 'lucide-react'
+import { profile, projects } from '../../lib/data'
 import { Magnet, MaskText, Reveal } from '../bits'
 import { Github, Linkedin } from '../bits/brand'
 import { Label } from './Core'
 import { TechLogo } from '../bits/TechLogo'
 
 /* ================= Projects: architecture built from the real tools ================= */
-function Flow({ flow, accent }: { flow: [string, string][]; accent: string }) {
+function Flow({ flow, accent, wide }: { flow: [string, string][]; accent: string; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const [step, setStep] = useState(0)
   useEffect(() => {
@@ -21,14 +21,14 @@ function Flow({ flow, accent }: { flow: [string, string][]; accent: string }) {
     return () => (io.disconnect(), clearInterval(id))
   }, [flow.length])
   return (
-    <div ref={ref} className="grid grid-cols-3 gap-x-2 gap-y-5">
+    <div ref={ref} className={`grid grid-cols-3 gap-x-2 gap-y-5 ${wide ? 'md:grid-cols-6' : ''}`}>
       {flow.map(([k, label], i) => {
         const on = i === step
         const done = i < step
         return (
           <div key={i} className="relative flex flex-col items-center text-center">
-            {i % 3 !== 2 && i < flow.length - 1 && (
-              <span className="absolute left-[calc(50%+24px)] right-[calc(-50%+24px)] top-[19px] h-px bg-white/15">
+            {i < flow.length - 1 && (wide ? true : i % 3 !== 2) && (
+              <span className={`absolute left-[calc(50%+24px)] right-[calc(-50%+24px)] top-[19px] h-px bg-white/15 ${i % 3 === 2 ? 'hidden md:block' : ''}`}>
                 <span className="absolute inset-y-0 left-0 bg-accent-light transition-all duration-700" style={{ width: done || on ? '100%' : '0%' }} />
               </span>
             )}
@@ -48,25 +48,24 @@ function Flow({ flow, accent }: { flow: [string, string][]; accent: string }) {
   )
 }
 
-function ProjectCard({ p, i }: { p: (typeof projects)[number]; i: number }) {
+function ProjectCard({ p, i, wide }: { p: (typeof projects)[number]; i: number; wide?: boolean }) {
   return (
-    <Reveal delay={(i % 2) * 0.08}>
+    <Reveal delay={(i % 2) * 0.08} className={wide ? 'md:col-span-2' : ''}>
       <article className="group">
         <div className="relative overflow-hidden rounded-[24px] bg-ink p-6 md:p-7">
           <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full opacity-20 blur-3xl transition duration-700 group-hover:opacity-40" style={{ background: p.accent }} />
           <div className="relative flex items-center justify-between font-mono text-[11px] text-white/60">
             <span>
-              {p.id} · {p.kicker}
+              {p.id} / 0{projects.length}
             </span>
             <span className="rounded-full bg-white/10 px-2 py-0.5 text-white/70">architecture</span>
           </div>
           <div className="relative mt-7">
-            <Flow flow={p.flow} accent={p.accent} />
+            <Flow flow={p.flow} accent={p.accent} wide={wide} />
           </div>
         </div>
         <div className="mt-5 flex items-start justify-between gap-4">
           <h3 className="text-xl font-semibold tracking-tight md:text-2xl">{p.title}</h3>
-          <span className="mt-1 shrink-0 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-2">{p.metric}</span>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-ink/60">{p.blurb}</p>
       </article>
@@ -82,44 +81,11 @@ export function Projects() {
           <Label>Projects</Label>
           <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl" text="Selected work" />
         </div>
-        <Reveal className="max-w-sm text-ink/60">Enterprise systems, so the code is private. Each card shows the real pipeline and the tools it runs on.</Reveal>
+        <Reveal className="max-w-sm text-ink/60">The code is private, so each card shows the pipeline and the tools behind it.</Reveal>
       </div>
       <div className="mt-12 grid gap-x-6 gap-y-14 md:grid-cols-2">
         {projects.map((p, i) => (
-          <ProjectCard key={p.id} p={p} i={i} />
-        ))}
-      </div>
-    </section>
-  )
-}
-
-/* ================= Education ================= */
-export function Education() {
-  return (
-    <section id="education" className="mx-auto grid max-w-[1280px] gap-8 px-5 pb-24 md:grid-cols-[1fr_2fr] md:px-12 md:pb-32">
-      <div>
-        <Label>Education</Label>
-        <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl" text="Where I studied" />
-      </div>
-      <div className="grid gap-3">
-        {education.map((e, i) => (
-          <Reveal key={e.degree} delay={i * 0.06}>
-            <div className={`flex flex-col justify-between gap-3 rounded-2xl p-6 sm:flex-row sm:items-center ${i === 0 ? 'bg-ink text-white' : 'bg-mist'}`}>
-              <div className="flex items-start gap-4">
-                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${i === 0 ? 'bg-accent text-white' : 'bg-white'}`}>
-                  <GraduationCap size={18} />
-                </span>
-                <div>
-                  <h3 className="font-semibold md:text-lg">{e.degree}</h3>
-                  <p className={`text-sm ${i === 0 ? 'text-white/55' : 'text-ink/65'}`}>{e.school}</p>
-                </div>
-              </div>
-              <div className="flex gap-4 text-sm sm:flex-col sm:items-end sm:gap-0">
-                <span className={`font-semibold ${i === 0 ? 'text-accent-light' : ''}`}>{e.score}</span>
-                <span className={i === 0 ? 'text-white/60' : 'text-ink/65'}>{e.period}</span>
-              </div>
-            </div>
-          </Reveal>
+          <ProjectCard key={p.id} p={p} i={i} wide={projects.length % 2 === 1 && i === projects.length - 1} />
         ))}
       </div>
     </section>
@@ -149,7 +115,7 @@ export function Contact() {
       <div className="dots overflow-hidden rounded-[28px] bg-ink text-white">
         <div className="px-6 pb-12 pt-20 md:px-12 md:pt-28">
           <Label dark>Contact</Label>
-          <MaskText text="Let's build something *intelligent.*" accentClass="text-accent-light" className="mt-4 max-w-4xl text-5xl font-semibold leading-[1.02] tracking-tight md:text-8xl" />
+          <MaskText text="Let's work *together.*" accentClass="text-accent-light" className="mt-4 max-w-4xl text-5xl font-semibold leading-[1.02] tracking-tight md:text-8xl" />
           <Reveal delay={0.2} className="mt-6 max-w-lg text-white/60">
             Open to AI/ML, agentic AI and RAG roles. The fastest way to reach me is email.
           </Reveal>

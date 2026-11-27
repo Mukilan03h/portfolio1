@@ -46,13 +46,12 @@ export const TECH: Record<string, Tech> = {
   forecast: I('Forecasting', TrendingUp),
 }
 
+/* each tool appears exactly once */
 export const STACK: { title: string; keys: string[] }[] = [
-  { title: 'Agents & LLMs', keys: ['langgraph', 'langchain', 'mcp', 'openai', 'huggingface', 'python'] },
-  { title: 'Model Serving', keys: ['vllm', 'ollama', 'nvidia', 'huggingface', 'docker', 'linux'] },
-  { title: 'RAG & Data', keys: ['opensearch', 'postgresql', 'langchain', 'pandas', 'numpy', 'n8n'] },
-  { title: 'Backend & APIs', keys: ['python', 'fastapi', 'postgresql', 'docker', 'git', 'github'] },
-  { title: 'ML & Edge AI', keys: ['sklearn', 'pandas', 'numpy', 'raspberrypi', 'python', 'huggingface'] },
-  { title: 'Cloud & Frontend', keys: ['aws', 'docker', 'linux', 'react', 'nextjs', 'github'] },
+  { title: 'Agents & LLMs', keys: ['langgraph', 'langchain', 'mcp', 'openai', 'huggingface'] },
+  { title: 'Model serving', keys: ['vllm', 'ollama', 'nvidia'] },
+  { title: 'Data & search', keys: ['opensearch', 'postgresql', 'pandas', 'numpy', 'sklearn'] },
+  { title: 'Backend & automation', keys: ['python', 'fastapi', 'n8n'] },
+  { title: 'Infrastructure', keys: ['docker', 'linux', 'aws', 'git', 'github'] },
+  { title: 'Frontend & edge', keys: ['react', 'nextjs', 'raspberrypi'] },
 ]
-
-export const MARQUEE = ['python', 'fastapi', 'langgraph', 'langchain', 'mcp', 'openai', 'vllm', 'ollama', 'nvidia', 'huggingface', 'opensearch', 'postgresql', 'docker', 'linux', 'aws', 'n8n', 'react', 'nextjs', 'sklearn', 'pandas', 'numpy', 'raspberrypi', 'git', 'github']
