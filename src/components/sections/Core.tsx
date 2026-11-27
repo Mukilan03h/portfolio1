@@ -5,7 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowRight, Check, Copy, Plus } from 'lucide-react'
 import { experience, services } from '../../lib/data'
 import { MARQUEE, STACK, TECH } from '../../lib/tech'
-import { Reveal } from '../bits'
+import { MaskText, Reveal } from '../bits'
 import { TechLogo } from '../bits/TechLogo'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -79,9 +79,7 @@ export function Services() {
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <Label>What I build</Label>
-            <Reveal>
-              <h2 className="mt-3 max-w-xl text-4xl font-semibold leading-tight tracking-tight md:text-6xl">AI systems, end to end.</h2>
-            </Reveal>
+            <MaskText className="mt-3 max-w-xl text-4xl font-semibold leading-tight tracking-tight md:text-6xl" text="AI systems, end to end." />
           </div>
           <Reveal className="max-w-sm text-ink/60">From the first PDF ingested to the answer on screen, I design and build each layer.</Reveal>
         </div>
@@ -117,9 +115,7 @@ export function TechStack() {
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <Label>Tech stack</Label>
-          <Reveal>
-            <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl">Tools I ship with</h2>
-          </Reveal>
+          <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl" text="Tools I ship with" />
         </div>
         <Reveal className="max-w-sm text-ink/60">Everything here is on my resume and used in real work.</Reveal>
       </div>
@@ -141,13 +137,20 @@ export function TechStack() {
             <div className="h-full rounded-2xl border border-ink/10 p-5 transition hover:border-accent/40 hover:shadow-[0_20px_50px_-30px_rgba(47,107,255,0.6)]">
               <h3 className="font-semibold">{g.title}</h3>
               <div className="mt-4 grid grid-cols-3 gap-2">
-                {g.keys.map((k) => (
-                  <div key={k} className="group flex flex-col items-center gap-2 rounded-xl bg-mist px-1 py-3 text-center transition hover:bg-white hover:shadow-md">
-                    <span className="text-ink/60 transition group-hover:scale-110">
+                {g.keys.map((k, ki) => (
+                  <motion.div
+                    key={k}
+                    initial={{ opacity: 0, scale: 0.6, y: 12 }}
+                    whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-8% 0px' }}
+                    transition={{ delay: 0.15 + ki * 0.06, type: 'spring', stiffness: 260, damping: 18 }}
+                    className="group flex flex-col items-center gap-2 rounded-xl bg-mist px-1 py-3 text-center transition-colors hover:bg-white hover:shadow-md"
+                  >
+                    <span className="text-ink/60 transition group-hover:-translate-y-0.5 group-hover:scale-110">
                       <TechLogo id={k} size={24} color />
                     </span>
-                    <span className="line-clamp-1 text-[11px] text-ink/60">{TECH[k].name}</span>
-                  </div>
+                    <span className="line-clamp-1 text-[11px] text-ink/65">{TECH[k].name}</span>
+                  </motion.div>
                 ))}
               </div>
             </div>
@@ -224,11 +227,7 @@ export function CodeShowcase() {
       <div className="grid gap-10 rounded-[28px] bg-ink px-5 py-16 text-white md:px-12 md:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-center [&>*]:min-w-0">
         <div>
           <Label dark>How I build</Label>
-          <Reveal>
-            <h2 className="mt-3 text-4xl font-semibold leading-tight tracking-tight md:text-5xl">
-              Agents that check their <span className="text-accent-light">sources.</span>
-            </h2>
-          </Reveal>
+          <MaskText className="mt-3 text-4xl font-semibold leading-tight tracking-tight md:text-5xl" text="Agents that check their *sources.*" accentClass="text-accent-light" />
           <Reveal className="mt-5 max-w-md text-white/60">
             The pattern behind my enterprise search and document agents: route the question, retrieve with access control, verify grounding, then answer with citations, all behind a FastAPI service.
           </Reveal>
@@ -292,9 +291,7 @@ export function Experience() {
     <section id="experience" className="mx-auto grid max-w-[1280px] gap-8 px-5 py-24 md:grid-cols-[1fr_2fr] md:px-12 md:py-32">
       <div>
         <Label>Experience</Label>
-        <Reveal>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl">Where I&apos;ve worked</h2>
-        </Reveal>
+        <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-5xl" text="Where I've worked" />
       </div>
       <div className="border-t border-ink/10">
         {experience.map((e, i) => (

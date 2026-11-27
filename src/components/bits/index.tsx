@@ -200,3 +200,32 @@ export function Marquee({ items, reverse, duration = 40 }: { items: string[]; re
     </div>
   )
 }
+
+/* ---------- MaskText: words slide up from behind a mask. Wrap accent words in *stars*. ---------- */
+export function MaskText({ text, className, as: Tag = 'h2', delay = 0, accentClass = 'text-accent' }: { text: string; className?: string; as?: 'h1' | 'h2' | 'h3' | 'p'; delay?: number; accentClass?: string }) {
+  const ref = useRef<HTMLElement>(null)
+  const inView = useInView(ref, { once: true, margin: '-12% 0px' })
+  const words = text.split(' ')
+  return (
+    <Tag ref={ref as never} className={className}>
+      <span className="sr-only">{text.replace(/\*/g, '')}</span>
+      {words.map((w, i) => {
+        const accent = w.startsWith('*')
+        const clean = w.replace(/\*/g, '')
+        return (
+          <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+            <motion.span
+              className={clsx('inline-block', accent && accentClass)}
+              initial={{ y: '105%' }}
+              animate={inView ? { y: '0%' } : {}}
+              transition={{ delay: delay + i * 0.05, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {clean}
+              {i < words.length - 1 ? ' ' : ''}
+            </motion.span>
+          </span>
+        )
+      })}
+    </Tag>
+  )
+}

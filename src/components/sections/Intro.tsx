@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
-import { ArrowUpRight, Menu, MessageCircle, X } from 'lucide-react'
+import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
+import { ArrowUpRight, Mail, Menu, X } from 'lucide-react'
 import { TechLogo } from '../bits/TechLogo'
 import { TECH } from '../../lib/tech'
 import { profile } from '../../lib/data'
@@ -18,6 +18,9 @@ const LINKS = [
 export function Nav() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('#top')
+  const [hidden, setHidden] = useState(false)
+  const { scrollY } = useScroll()
+  useMotionValueEvent(scrollY, 'change', (y) => setHidden(y > 160 && y > (scrollY.getPrevious() ?? 0)))
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive('#' + e.target.id)), { rootMargin: '-45% 0px -50% 0px' })
     LINKS.forEach(([, h]) => {
@@ -30,9 +33,9 @@ export function Nav() {
     <>
       <motion.header
         initial={{ y: -40, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        className="sticky top-0 z-50 bg-white"
+        animate={{ y: hidden ? -90 : 0, opacity: 1 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl"
       >
         <nav className="mx-auto flex max-w-[1280px] items-center justify-between px-4 py-4 md:px-6">
           <a href="#top" aria-label="Home" className="grid h-10 w-10 place-items-center rounded-full bg-ink font-semibold text-accent-light">
@@ -49,8 +52,8 @@ export function Nav() {
             ))}
           </ul>
           <div className="flex items-center gap-2">
-            <a href="#contact" className="hidden items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2 text-sm transition hover:border-ink md:inline-flex">
-              <MessageCircle size={15} /> Let&apos;s talk
+            <a href={`mailto:${profile.email}`} className="hidden items-center gap-1.5 rounded-full border border-ink/15 px-4 py-2 text-sm transition hover:border-ink md:inline-flex">
+              <Mail size={15} /> Let&apos;s talk
             </a>
             <button onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-full bg-mist md:hidden" aria-label="Open menu">
               <Menu size={18} />
@@ -145,6 +148,10 @@ export function Hero() {
   const glow = useTransform([gx, gy], ([x, y]) => `radial-gradient(520px circle at ${x} ${y}, rgba(47,107,255,0.22), transparent 60%)`)
   const { scrollY } = useScroll()
   const scale = useTransform(scrollY, [0, 600], [1, 0.97])
+  const photoY = useTransform(scrollY, [0, 700], [0, 90])
+  const photoAll = useTransform(() => py.get() + photoY.get())
+  const textY = useTransform(scrollY, [0, 700], [0, -70])
+  const textO = useTransform(scrollY, [0, 450], [1, 0])
 
   return (
     <section id="top" className="mx-auto max-w-[1280px] px-3 md:px-6">
@@ -163,7 +170,7 @@ export function Hero() {
         <motion.div className="pointer-events-none absolute inset-0 -z-10" style={{ background: glow }} />
 
         {/* portrait */}
-        <motion.div style={{ x: px, y: py }} className="pointer-events-none absolute bottom-0 left-1/2 -z-10 h-[60%] w-auto -translate-x-1/2 md:left-[63%] md:h-[92%] lg:left-[64%]">
+        <motion.div style={{ x: px, y: photoAll }} className="pointer-events-none absolute bottom-0 left-1/2 -z-10 h-[60%] w-auto -translate-x-1/2 md:left-[63%] md:h-[92%] lg:left-[64%]">
           <div className="absolute left-1/2 top-[8%] h-[70%] w-[90%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.13),transparent)] blur-2xl" />
           <motion.img
             src="/profile.webp"
@@ -183,7 +190,7 @@ export function Hero() {
         </motion.div>
 
         {/* copy */}
-        <div className="relative px-6 pt-14 md:px-12 md:pt-0 md:my-auto">
+        <motion.div style={{ y: textY, opacity: textO }} className="relative px-6 pt-14 md:px-12 md:pt-0 md:my-auto">
           <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="text-lg text-accent-light">
             Hey <span className="inline-block origin-[70%_70%] animate-[wave_2.4s_ease-in-out_1s_infinite]">👋</span> I&apos;m Karmukilan
           </motion.p>
@@ -206,7 +213,7 @@ export function Hero() {
               Download CV
             </a>
           </motion.div>
-        </div>
+        </motion.div>
 
         {/* bottom row */}
         <div className="relative mt-auto grid gap-8 px-6 pb-8 md:grid-cols-[1fr_auto] md:items-end md:px-12 md:pb-10">

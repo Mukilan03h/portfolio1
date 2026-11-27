@@ -4,7 +4,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Hero, Nav } from './components/sections/Intro'
 import { About, CodeShowcase, Experience, Services, TechStack } from './components/sections/Core'
-import { ChatBuddy, Contact, Education, GitHubSection, Projects } from './components/sections/Work'
+import { Contact, Education, Projects } from './components/sections/Work'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -44,13 +44,9 @@ export default function App() {
         <CodeShowcase />
         <Experience />
         <Projects />
-        <GitHubSection />
         <Education />
         <Contact />
       </main>
-      <aside aria-label="Chat assistant">
-        <ChatBuddy />
-      </aside>
     </>
   )
 }
