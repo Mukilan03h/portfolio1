@@ -51,7 +51,7 @@ export function About() {
           </p>
           <Reveal delay={0.1} className="mt-5 space-y-4 text-[17px] leading-relaxed text-ink/65 md:text-lg">
             <p>
-              At CubeAI Solutions I build the parts that turn models into products: retrieval pipelines that ground every answer in a source, document intelligence for messy real-world files, multi-agent workflows that take real actions, and the GPU serving underneath them.
+              I build the parts that turn models into products: retrieval pipelines that ground every answer in a source, document intelligence for messy real-world files, multi-agent workflows that take real actions, and the GPU serving underneath them.
             </p>
             <p>I care about AI that is capable, reliable and efficient, from the infrastructure up to the interface.</p>
           </Reveal>
