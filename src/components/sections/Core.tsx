@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight, Check, Copy, Plus } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Plus } from 'lucide-react'
 import { experience, services } from '../../lib/data'
 import { MARQUEE, STACK, TECH } from '../../lib/tech'
 import { MaskText, Reveal } from '../bits'
@@ -15,8 +15,8 @@ export function Label({ children, dark }: { children: React.ReactNode; dark?: bo
 }
 
 /* ---------- About ---------- */
-const ABOUT =
-  "I'm Karmukilan, an AI/ML developer from Hosur, Tamil Nadu. I finished my B.Tech in AI & Data Science in 2025 and went straight into building LLM products at CubeAI. Most of my days go into search, document processing and agents, and making them fast enough that people want to use them."
+const LEAD = "I'm Karmukilan, an AI engineer specialising in agentic systems, LLM engineering and enterprise AI."
+const FOCUS = ['Agentic AI', 'LLM Engineering', 'Enterprise AI', 'RAG Systems', 'Model Serving', 'Automation']
 
 export function About() {
   const ref = useRef<HTMLParagraphElement>(null)
@@ -25,34 +25,60 @@ export function About() {
       gsap.fromTo(
         ref.current!.querySelectorAll('span'),
         { color: '#c9ccd3' },
-        { color: '#0d0d0d', stagger: 0.04, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top 80%', end: 'bottom 50%', scrub: true } },
+        { color: '#0d0d0d', stagger: 0.05, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top 85%', end: 'bottom 60%', scrub: true } },
       )
     })
     return () => ctx.revert()
   }, [])
   return (
-    <section id="about" className="mx-auto grid max-w-[1280px] gap-8 px-5 py-24 md:grid-cols-[1fr_2fr] md:px-12 md:py-32">
-      <div className="flex items-start gap-2">
-        <span className="relative mt-1 flex h-2 w-2">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-        </span>
-        <Label>About me</Label>
-      </div>
-      <div>
-        <p ref={ref} className="max-w-3xl text-2xl font-medium leading-snug tracking-tight md:text-[2rem] md:leading-[1.25]">
-          {ABOUT.split(' ').map((w, i) => (
-            <span key={i}>{w} </span>
-          ))}
-        </p>
-        <Reveal className="mt-8 flex flex-wrap items-center gap-6">
-          <a href="#projects" className="group inline-flex items-center gap-2 border-b border-ink pb-0.5 text-sm font-medium">
-            See my latest work
-            <span className="grid h-5 w-5 place-items-center rounded-full border border-ink transition group-hover:border-accent group-hover:bg-accent group-hover:text-white">
-              <ArrowRight size={11} />
+    <section id="about" className="mx-auto max-w-[1280px] px-5 py-24 md:px-12 md:py-32">
+      <div className="grid gap-12 md:grid-cols-[1.15fr_1fr] md:gap-16">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
             </span>
-          </a>
-        </Reveal>
+            <Label>About me</Label>
+          </div>
+          <MaskText as="h2" text="Engineering intelligence. Beyond the *chatbot.*" className="mt-5 text-5xl font-semibold leading-[1.02] tracking-tight md:text-[4.5rem]" />
+        </div>
+        <div className="flex flex-col justify-end">
+          <p ref={ref} className="text-xl font-medium leading-snug tracking-tight md:text-2xl">
+            {LEAD.split(' ').map((w, i) => (
+              <span key={i}>{w} </span>
+            ))}
+          </p>
+          <Reveal delay={0.1} className="mt-5 space-y-4 text-[17px] leading-relaxed text-ink/65 md:text-lg">
+            <p>
+              At CubeAI Solutions I build the parts that turn models into products: retrieval pipelines that ground every answer in a source, document intelligence for messy real-world files, multi-agent workflows that take real actions, and the GPU serving underneath them.
+            </p>
+            <p>I care about AI that is capable, reliable and efficient, from the infrastructure up to the interface.</p>
+          </Reveal>
+          <Reveal delay={0.2} className="mt-8">
+            <a href="#projects" className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-white transition hover:bg-accent">
+              Explore my projects
+              <ArrowUpRight size={16} className="transition group-hover:rotate-45" />
+            </a>
+          </Reveal>
+        </div>
+      </div>
+
+      <div className="mt-20 grid grid-cols-2 border-t border-ink/10 md:grid-cols-3">
+        {FOCUS.map((f, i) => (
+          <motion.div
+            key={f}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-10% 0px' }}
+            transition={{ delay: i * 0.07, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            className="group relative flex items-baseline gap-3 border-b border-ink/10 py-6 pr-4 md:py-8"
+          >
+            <span className="font-mono text-xs text-accent">0{i + 1}</span>
+            <span className="text-xl font-semibold tracking-tight transition duration-300 group-hover:translate-x-1 group-hover:text-accent md:text-2xl">{f}</span>
+            <span className="absolute bottom-[-1px] left-0 h-px w-0 bg-accent transition-all duration-500 group-hover:w-full" />
+          </motion.div>
+        ))}
       </div>
     </section>
   )
