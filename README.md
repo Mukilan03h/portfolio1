@@ -2,7 +2,7 @@
 
 AI/ML Developer portfolio: Agentic AI · RAG · Python / FastAPI.
 
-**Stack:** React 19 + TypeScript + Vite, Tailwind CSS v4, Three.js / React Three Fiber / Drei (3D hero), GSAP ScrollTrigger (pinned horizontal projects), Motion (animations), Lenis (smooth scroll). Animated primitives in `src/components/bits` follow React Bits / 21st.dev patterns (SplitText, BlurText, CountUp, Magnet, TiltCard, GlowCard, ClickSpark, Marquee).
+**Stack:** React 19 + TypeScript + Vite, Tailwind CSS v4, Motion (animations), GSAP ScrollTrigger (scroll-driven text), Lenis (smooth scroll), simple-icons (tech logos). Minimal light/dark layout with a lime accent.
 
 ## Run
 

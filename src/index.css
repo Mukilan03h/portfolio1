@@ -1,15 +1,16 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-display: 'Jost', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Jost', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --color-paper: #f4f4f2;
-  --color-ink: #0b0b0b;
-  --color-ink-2: #141414;
-  --color-brand: #f26b1d;
-  --color-brand-2: #8a3a12;
-  --color-rose: #e0457b;
+  --color-paper: #ffffff;
+  --color-mist: #f3f4f1;
+  --color-ink: #0d0d0d;
+  --color-ink-2: #161616;
+  --color-lime: #c8f03c;
+  --color-lime-2: #b3dc25;
+  --color-muted: #8b8b8b;
 }
 
 html {
@@ -32,53 +33,13 @@ body {
 }
 
 ::selection {
-  background: var(--color-brand);
-  color: white;
-}
-
-@media (pointer: fine) {
-  body.has-cursor,
-  body.has-cursor a,
-  body.has-cursor button,
-  body.has-cursor input,
-  body.has-cursor textarea {
-    cursor: none;
-  }
+  background: var(--color-lime);
+  color: var(--color-ink);
 }
 
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--color-paper); }
-::-webkit-scrollbar-thumb { background: var(--color-ink); border-radius: 8px; }
-
-.grain {
-  pointer-events: none;
-  position: fixed;
-  inset: -50%;
-  z-index: 60;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 8s steps(10) infinite;
-}
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  20% { transform: translate(-5%, 4%); }
-  40% { transform: translate(3%, -6%); }
-  60% { transform: translate(-7%, 2%); }
-  80% { transform: translate(5%, 5%); }
-}
-
-/* Concentric dark rings, like the reference's dark sections */
-.rings {
-  background-image:
-    radial-gradient(circle at 30% 45%, rgba(255,255,255,0.06) 0 18%, transparent 18.2%),
-    radial-gradient(circle at 30% 45%, rgba(255,255,255,0.045) 0 28%, transparent 28.2%),
-    radial-gradient(circle at 30% 45%, rgba(255,255,255,0.03) 0 40%, transparent 40.2%),
-    radial-gradient(circle at 30% 45%, rgba(255,255,255,0.02) 0 54%, transparent 54.2%);
-}
-
-.spot {
-  background-image: radial-gradient(closest-side, rgba(255,255,255,0.28), rgba(255,255,255,0.06) 55%, transparent);
-}
+::-webkit-scrollbar-thumb { background: #cfcfcf; border-radius: 8px; }
 
 .marquee {
   display: flex;
@@ -91,38 +52,18 @@ body {
   to { transform: translateX(-50%); }
 }
 
-/* Glow border that follows the pointer (21st.dev glowing-effect), tuned to orange */
-.glow-card {
-  --x: 50%;
-  --y: 50%;
-  position: relative;
-  isolation: isolate;
-}
-.glow-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(320px circle at var(--x) var(--y), rgba(242, 107, 29, 0.9), transparent 55%), var(--edge, rgba(255, 255, 255, 0.1));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  z-index: -1;
-  pointer-events: none;
-}
-
 .caret::after {
   content: '|';
   margin-left: 2px;
   animation: blink 1s steps(1) infinite;
-  color: var(--color-brand);
+  color: var(--color-lime-2);
 }
 @keyframes blink { 50% { opacity: 0; } }
 
-.outline-text {
-  color: transparent;
-  -webkit-text-stroke: 1px currentColor;
+/* soft dotted texture for dark panels */
+.dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -130,4 +71,12 @@ body {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+@keyframes wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  10%, 30% { transform: rotate(14deg); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(-4deg); }
+  50% { transform: rotate(10deg); }
 }

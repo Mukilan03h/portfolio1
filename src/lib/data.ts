@@ -154,3 +154,12 @@ export const pipeline = [
   { k: 'Agents', d: 'LangGraph plans, calls tools, verifies' },
   { k: 'Answer', d: 'Grounded response with cited sources' },
 ]
+
+export const services = [
+  { title: 'RAG & Enterprise Search', text: 'Ingestion, semantic chunking, hybrid retrieval and reranking that return grounded answers with sources, behind role-aware access.' },
+  { title: 'Multi-Agent Systems', text: 'LangGraph workflows that route, plan, call tools, verify and escalate, with shared state, memory and guardrails.' },
+  { title: 'Document Intelligence', text: 'OCR + LLM extraction for PDFs, scans, spreadsheets and email, with schema validation and human-in-the-loop review.' },
+  { title: 'Voice & Task Agents', text: 'Multi-turn voice assistants that take real actions through APIs, with fallbacks and human hand-off.' },
+  { title: 'LLM Serving on GPUs', text: 'Private and local models on vLLM, Ollama and NVIDIA NIM, benchmarked for latency, quality and cost.' },
+  { title: 'APIs & Edge AI', text: 'FastAPI services, Docker deployments and on-device computer vision on Raspberry Pi with TPU acceleration.' },
+]
