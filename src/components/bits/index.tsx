@@ -6,7 +6,8 @@ import clsx from 'clsx'
 /* ---------- SplitText: per-character rise + blur ---------- */
 export function SplitText({ text, className, charClassName, delay = 0, stagger = 0.035 }: { text: string; className?: string; charClassName?: string; delay?: number; stagger?: number }) {
   return (
-    <span className={clsx('inline-block', className)} aria-label={text}>
+    <span className={clsx('inline-block', className)}>
+      <span className="sr-only">{text}</span>
       {text.split('').map((ch, i) => (
         <motion.span
           key={i}

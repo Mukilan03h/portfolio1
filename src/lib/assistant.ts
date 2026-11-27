@@ -81,7 +81,7 @@ const ALIASES: Record<string, string> = {
   'scikit learn': 'Scikit-learn', next: 'Next.js', nextjs: 'Next.js', rag: 'RAG', 'vector db': 'Vector databases', 'vector database': 'Vector databases',
   cv: 'Computer vision', 'computer vision': 'Computer vision', pi: 'Raspberry Pi', raspberry: 'Raspberry Pi', llm: 'LLMs', llms: 'LLMs', agents: 'Agentic AI',
   'multi agent': 'Multi-agent orchestration', 'multi-agent': 'Multi-agent orchestration', mcp: 'MCP', ocr: 'OCR (on-prem / cloud)', git: 'Git / GitHub', github: 'Git / GitHub',
-  'ci/cd': 'CI/CD', cicd: 'CI/CD', react: 'React', fastapi: 'FastAPI', python: 'Python', sql: 'SQL', docker: 'Docker', linux: 'Linux', vllm: 'vLLM', ollama: 'Ollama',
+  gpu: 'GPU inference', gpus: 'GPU inference', 'ci/cd': 'CI/CD', cicd: 'CI/CD', react: 'React', fastapi: 'FastAPI', python: 'Python', sql: 'SQL', docker: 'Docker', linux: 'Linux', vllm: 'vLLM', ollama: 'Ollama',
   langgraph: 'LangGraph', langchain: 'LangChain', n8n: 'n8n', pandas: 'Pandas', numpy: 'NumPy', xgboost: 'XGBoost', opensearch: 'OpenSearch', cuda: 'CUDA',
   tpu: 'TPU inference', pymupdf: 'PyMuPDF', openui: 'OpenUI', embeddings: 'Embeddings', reranking: 'Reranking', 'prompt engineering': 'Prompt engineering',
 }
@@ -182,7 +182,12 @@ export function smallTalk(q: string): string | null {
   return null
 }
 
-/* ---------- local router (before Needle loads, or when it's unsure) ---------- */
+/* tasks for a general assistant (write code, solve, translate…) are out of scope unless they're about him */
+export function offTopic(q: string) {
+  return /^\s*(please\s+)?(write|generate|create|compose|solve|calculate|compute|translate|summari[sz]e|define|explain how|code|draw|make me)\b/i.test(q) && !/\b(he|his|him|karmukilan|mukilan)\b/i.test(q)
+}
+
+/* ---------- local router (primary: tested on resume questions) ---------- */
 const TOPIC = /\b(rag|retrieval|search|ocr|document|extraction|voice|forecast\w*|energy|renewable|proposal|automation|n8n|edge|raspberry|tpu|detection|projects?|built|build)\b/i
 const PROJECT = /\b(voice|forecast\w*|energy|renewable|proposal|enterprise search|knowledge assistant|document review|extraction|object detection|edge|raspberry)\b/i
 export function localRoute(q: string): ToolCall[] {

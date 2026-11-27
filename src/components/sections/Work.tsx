@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight, Bot, Check, Copy, Cpu, GraduationCap, MessageCircle, Send, X } from 'lucide-react'
 import { education, profile, projects } from '../../lib/data'
-import { REFUSAL, SYSTEM, TOOLS, localRoute, runTool, smallTalk, type Answer, type ToolCall } from '../../lib/assistant'
+import { REFUSAL, SYSTEM, TOOLS, localRoute, offTopic, runTool, smallTalk, type Answer, type ToolCall } from '../../lib/assistant'
 import { Reveal } from '../bits'
 import { Github, Linkedin } from '../bits/brand'
 import { Label } from './Core'
@@ -39,7 +39,7 @@ function Flow({ flow, accent }: { flow: [string, string][]; accent: string }) {
             >
               <TechLogo id={k} size={20} color={on} />
             </span>
-            <span className={`mt-2 text-[11px] leading-tight transition ${on ? 'text-white' : 'text-white/45'}`}>{label}</span>
+            <span className={`mt-2 text-[11px] leading-tight transition ${on ? 'text-white' : 'text-white/60'}`}>{label}</span>
           </div>
         )
       })}
@@ -53,7 +53,7 @@ function ProjectCard({ p, i }: { p: (typeof projects)[number]; i: number }) {
       <article className="group">
         <div className="relative overflow-hidden rounded-[24px] bg-ink p-6 md:p-7">
           <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full opacity-20 blur-3xl transition duration-700 group-hover:opacity-40" style={{ background: p.accent }} />
-          <div className="relative flex items-center justify-between font-mono text-[11px] text-white/45">
+          <div className="relative flex items-center justify-between font-mono text-[11px] text-white/60">
             <span>
               {p.id} · {p.kicker}
             </span>
@@ -150,7 +150,7 @@ export function GitHubSection() {
               </span>
               <div>
                 <div className="text-xl font-semibold">github.com/{user}</div>
-                <div className="text-sm text-ink/50">Live from the GitHub API</div>
+                <div className="text-sm text-ink/65">Live from the GitHub API</div>
               </div>
             </div>
             <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
@@ -166,7 +166,7 @@ export function GitHubSection() {
               ].map(([l, v]) => (
                 <div key={l as string} className="rounded-2xl bg-mist p-4">
                   <div className="text-3xl font-semibold tabular-nums">{v ?? (failed ? '—' : <span className="inline-block h-7 w-10 animate-pulse rounded bg-ink/10" />)}</div>
-                  <div className="mt-1 text-xs text-ink/55">{l as string}</div>
+                  <div className="mt-1 text-xs text-ink/65">{l as string}</div>
                 </div>
               ))}
             </div>
@@ -213,12 +213,12 @@ export function Education() {
                 </span>
                 <div>
                   <h3 className="font-semibold md:text-lg">{e.degree}</h3>
-                  <p className={`text-sm ${i === 0 ? 'text-white/55' : 'text-ink/55'}`}>{e.school}</p>
+                  <p className={`text-sm ${i === 0 ? 'text-white/55' : 'text-ink/65'}`}>{e.school}</p>
                 </div>
               </div>
               <div className="flex gap-4 text-sm sm:flex-col sm:items-end sm:gap-0">
                 <span className={`font-semibold ${i === 0 ? 'text-accent-light' : ''}`}>{e.score}</span>
-                <span className={i === 0 ? 'text-white/45' : 'text-ink/45'}>{e.period}</span>
+                <span className={i === 0 ? 'text-white/60' : 'text-ink/65'}>{e.period}</span>
               </div>
             </div>
           </Reveal>
@@ -245,7 +245,7 @@ export function Contact() {
       location.href = `mailto:${profile.email}`
     }
   }
-  const field = 'w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-accent'
+  const field = 'w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/60 focus:border-accent'
   return (
     <section id="contact" className="mx-auto max-w-[1280px] px-3 pb-3 md:px-6 md:pb-6">
       <div className="dots overflow-hidden rounded-[28px] bg-ink text-white">
@@ -270,7 +270,7 @@ export function Contact() {
               <img src="/profile.webp" alt="" className="h-14 w-14 rounded-full bg-white/10 object-cover object-top" />
               <div className="text-sm">
                 <div className="font-medium">{profile.name}</div>
-                <div className="text-white/50">Usually replies within a day</div>
+                <div className="text-white/60">Usually replies within a day</div>
               </div>
             </Reveal>
           </div>
@@ -282,12 +282,12 @@ export function Contact() {
               <button className="group flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 text-sm font-medium text-white transition hover:bg-accent">
                 Send message <Send size={14} className="transition group-hover:translate-x-0.5" />
               </button>
-              <p className="text-center text-xs text-white/35">Opens your email app with the message filled in.</p>
+              <p className="text-center text-xs text-white/60">Opens your email app with the message filled in.</p>
             </form>
           </Reveal>
         </div>
         <footer className="border-t border-white/10 px-6 py-6 md:px-12">
-          <div className="flex flex-col items-center justify-between gap-4 text-sm text-white/50 md:flex-row">
+          <div className="flex flex-col items-center justify-between gap-4 text-sm text-white/60 md:flex-row">
             <span>© {new Date().getFullYear()} Karmukilan D K · {profile.location}</span>
             <div className="flex items-center gap-2">
               {[
@@ -404,30 +404,32 @@ export function ChatBuddy() {
     }
   }, [load])
 
+  /* Routing, tuned on a live run of Needle 3 base:
+   * the keyword router decides first (it's precise on resume questions); Needle 3 handles
+   * phrasings the router misses, but only when it is confident, since the un-fine-tuned
+   * model sometimes maps off-topic questions to a tool. */
   const respond = async (q: string): Promise<Answer> => {
     const chat = smallTalk(q)
-    if (chat) return { text: chat, calls: [], engine: needle.status === 'ready' ? 'needle' : 'local' }
+    if (chat) return { text: chat, calls: [], engine: 'local' }
+    if (offTopic(q)) return { text: REFUSAL, calls: [], refused: true, engine: 'local' }
     const local = localRoute(q)
+    let needleCalls: ToolCall[] = []
+    let meta: Omit<Answer, 'text' | 'calls'> = { engine: 'local' }
     if (needle.status === 'ready') {
       const r = await needle.complete(q)
       if (r.data) {
-        const d = r.data as { function_calls?: ToolCall[]; suppressed_calls?: ToolCall[]; confidence?: number | null; decode_tps?: number }
+        const d = r.data as { function_calls?: ToolCall[]; confidence?: number | null; decode_tps?: number }
         const known = new Set(TOOLS.map((t) => t.name))
-        const meta = { engine: 'needle' as const, confidence: d.confidence ?? undefined, tps: d.decode_tps ?? undefined }
-        let calls = (d.function_calls ?? []).filter((c) => known.has(c.name)).slice(0, 2)
-        // Needle unsure (call withheld below its confidence floor, or low score): trust the
-        // keyword router when it found something, otherwise use the withheld call
-        if (!calls.length || (d.confidence ?? 1) < 0.35) {
-          const held = (d.suppressed_calls ?? []).filter((c) => known.has(c.name)).slice(0, 2)
-          calls = local.length ? local : held.length ? held : calls
-        }
-        if (!calls.length) return { text: REFUSAL, calls: [], refused: true, ...meta }
-        return { text: calls.map((c) => runTool(c, q)).filter(Boolean).join('\n\n'), calls, ...meta }
-      }
-      console.warn('Needle 3 failed, using local router:', r.error)
+        needleCalls = (d.function_calls ?? []).filter((c) => known.has(c.name)).slice(0, 2)
+        meta = { engine: 'needle', confidence: d.confidence ?? undefined, tps: d.decode_tps ?? undefined }
+      } else console.warn('Needle 3 failed, using local router:', r.error)
     }
-    if (!local.length) return { text: REFUSAL, calls: [], refused: true, engine: 'local' }
-    return { text: local.map((c) => runTool(c, q)).join('\n\n'), calls: local, engine: 'local' }
+    if (local.length) {
+      const agrees = needleCalls.some((c) => c.name === local[0].name)
+      return { text: local.map((c) => runTool(c, q)).join('\n\n'), calls: local, ...(agrees ? meta : { engine: 'local' as const }) }
+    }
+    if (needleCalls.length && (meta.confidence ?? 0) >= 0.5) return { text: needleCalls.map((c) => runTool(c, q)).filter(Boolean).join('\n\n'), calls: needleCalls, ...meta }
+    return { text: REFUSAL, calls: [], refused: true, ...meta }
   }
 
   const ask = async (q: string) => {
@@ -482,25 +484,25 @@ export function ChatBuddy() {
               </span>
               <div className="min-w-0">
                 <div className="text-sm font-semibold">Ask about Karmukilan</div>
-                <div className="truncate font-mono text-[10px] text-white/50">
+                <div className="truncate font-mono text-[10px] text-white/60">
                   {needle.status === 'ready' ? 'Cactus Needle 3 · running on your device' : needle.status === 'loading' ? `loading Needle 3… ${Math.round(needle.progress.value * 100)}%` : 'resume tools · local router'}
                 </div>
               </div>
             </div>
 
-            <div ref={box} data-lenis-prevent className="flex-1 space-y-3 overflow-y-auto bg-mist p-4">
+            <div ref={box} data-lenis-prevent tabIndex={0} aria-label="Chat messages" className="flex-1 space-y-3 overflow-y-auto bg-mist p-4">
               {needle.status === 'loading' && (
                 <div className="rounded-xl border border-ink/10 bg-white px-3.5 py-2.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 font-medium">
                       <Cpu size={13} className="text-accent" /> Loading Cactus Needle 3 on your device
                     </span>
-                    <span className="font-mono text-ink/50">{Math.round(needle.progress.value * 100)}%</span>
+                    <span className="font-mono text-ink/65">{Math.round(needle.progress.value * 100)}%</span>
                   </div>
                   <div className="mt-2 h-1 overflow-hidden rounded-full bg-ink/10">
                     <div className="h-full bg-accent transition-[width]" style={{ width: `${Math.round(needle.progress.value * 100)}%` }} />
                   </div>
-                  <p className="mt-1.5 text-ink/45">You can ask now; answers switch to Needle once it&apos;s ready.</p>
+                  <p className="mt-1.5 text-ink/65">You can ask now; answers switch to Needle once it&apos;s ready.</p>
                 </div>
               )}
               {needle.status === 'error' && (
@@ -519,12 +521,12 @@ export function ChatBuddy() {
                             {fmtCall(c)}
                           </span>
                         ))}
-                        {m.meta.refused && <span className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[10px] text-ink/50">no tool · out of scope</span>}
+                        {m.meta.refused && <span className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[10px] text-ink/65">no tool · out of scope</span>}
                         {m.meta.engine === 'needle' && m.meta.confidence != null && (
-                          <span className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[10px] text-ink/50">conf {m.meta.confidence.toFixed(2)}</span>
+                          <span className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[10px] text-ink/65">conf {m.meta.confidence.toFixed(2)}</span>
                         )}
                         {m.meta.engine === 'needle' && m.meta.tps != null && (
-                          <span className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[10px] text-ink/50">{Math.round(m.meta.tps)} tok/s</span>
+                          <span className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[10px] text-ink/65">{Math.round(m.meta.tps)} tok/s</span>
                         )}
                       </div>
                     )}

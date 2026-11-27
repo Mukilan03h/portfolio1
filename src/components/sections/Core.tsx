@@ -11,7 +11,7 @@ import { TechLogo } from '../bits/TechLogo'
 gsap.registerPlugin(ScrollTrigger)
 
 export function Label({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
-  return <p className={`font-mono text-xs uppercase tracking-[0.18em] ${dark ? 'text-white/50' : 'text-ink/50'}`}>// {children}</p>
+  return <p className={`font-mono text-xs uppercase tracking-[0.18em] ${dark ? 'text-white/60' : 'text-ink/65'}`}>// {children}</p>
 }
 
 /* ---------- About ---------- */
@@ -52,7 +52,7 @@ export function About() {
               <ArrowRight size={11} />
             </span>
           </a>
-          <div className="flex items-center gap-3 text-ink/40">
+          <div className="flex items-center gap-3 text-ink/65">
             {['python', 'fastapi', 'langgraph', 'vllm', 'docker'].map((k) => (
               <TechLogo key={k} id={k} size={18} />
             ))}
@@ -203,7 +203,7 @@ function highlight(line: string) {
   while ((m = re.exec(line))) {
     if (m.index > last) out.push(line.slice(last, m.index))
     const [t] = m
-    const cls = m[1] ? 'text-white/35 italic' : m[2] ? 'text-emerald-300' : m[3] ? 'text-amber-300' : m[4] ? 'text-orange-300' : m[5] ? 'text-sky-300' : KW.test(t) ? 'text-fuchsia-300' : ''
+    const cls = m[1] ? 'text-white/60 italic' : m[2] ? 'text-emerald-300' : m[3] ? 'text-amber-300' : m[4] ? 'text-orange-300' : m[5] ? 'text-sky-300' : KW.test(t) ? 'text-fuchsia-300' : ''
     out.push(
       <span key={m.index} className={cls}>
         {t}
@@ -239,14 +239,14 @@ export function CodeShowcase() {
               </span>
             ))}
           </Reveal>
-          <p className="mt-6 font-mono text-[11px] text-white/35">Simplified examples. Production code is private.</p>
+          <p className="mt-6 font-mono text-[11px] text-white/60">Simplified examples. Production code is private.</p>
         </div>
         <Reveal>
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b1020] shadow-[0_40px_100px_-40px_rgba(47,107,255,0.6)]">
             <div className="flex items-center justify-between border-b border-white/10 pr-3">
               <div className="flex">
                 {Object.keys(FILES).map((f) => (
-                  <button key={f} onClick={() => setTab(f)} className={`relative flex items-center gap-2 px-4 py-3 font-mono text-xs transition ${tab === f ? 'text-white' : 'text-white/40 hover:text-white/70'}`}>
+                  <button key={f} onClick={() => setTab(f)} className={`relative flex items-center gap-2 px-4 py-3 font-mono text-xs transition ${tab === f ? 'text-white' : 'text-white/60 hover:text-white/70'}`}>
                     <TechLogo id="python" size={12} color />
                     {f}
                     {tab === f && <motion.span layoutId="code-tab" className="absolute inset-x-0 bottom-0 h-0.5 bg-accent" />}
@@ -260,17 +260,17 @@ export function CodeShowcase() {
                     setTimeout(() => setCopied(false), 1400)
                   })
                 }}
-                className="grid h-8 w-8 place-items-center rounded-lg text-white/50 transition hover:bg-white/10 hover:text-white"
+                className="grid h-8 w-8 place-items-center rounded-lg text-white/60 transition hover:bg-white/10 hover:text-white"
                 aria-label="Copy code"
               >
                 {copied ? <Check size={14} /> : <Copy size={14} />}
               </button>
             </div>
             <AnimatePresence mode="wait">
-              <motion.pre key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-x-auto p-5 font-mono text-[12.5px] leading-[1.75] text-white/85">
+              <motion.pre key={tab} tabIndex={0} aria-label={`${tab} example`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-x-auto p-5 font-mono text-[12.5px] leading-[1.75] text-white/85">
                 {lines.map((l, i) => (
                   <Fragment key={i}>
-                    <span className="mr-5 inline-block w-5 select-none text-right text-white/20">{i + 1}</span>
+                    <span data-n={i + 1} className="mr-5 inline-block w-5 select-none text-right text-white/25 before:content-[attr(data-n)]" />
                     {highlight(l)}
                     {'\n'}
                   </Fragment>
@@ -305,7 +305,7 @@ export function Experience() {
                   <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{e.company}</h3>
                   {e.current && <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-medium text-accent-2">Current</span>}
                 </div>
-                <p className="mt-1 text-ink/55">
+                <p className="mt-1 text-ink/65">
                   {e.role} · {e.period} · {e.place}
                 </p>
               </div>

@@ -48,7 +48,9 @@ export default function App() {
         <Education />
         <Contact />
       </main>
-      <ChatBuddy />
+      <aside aria-label="Chat assistant">
+        <ChatBuddy />
+      </aside>
     </>
   )
 }
