@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowUpRight, Bot, MessageCircle, Phone, Send, Upload, X } from 'lucide-react'
-import { education, experience, profile, projects, skillGroups } from '../../lib/data'
+import { ArrowUpRight, Bot, Cpu, MessageCircle, Phone, Send, Upload, X } from 'lucide-react'
+import { profile, projects } from '../../lib/data'
+import { REFUSAL, SYSTEM, TOOLS, localRoute, runTool, type Answer, type ToolCall } from '../../lib/assistant'
 import { BlurText, Magnet, Reveal, SectionLabel, TiltCard } from '../bits'
 import { Github, Linkedin } from '../bits/brand'
 
@@ -100,11 +101,9 @@ export function Contact() {
             whileInView={{ scale: 1, opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-            className="relative grid h-36 w-36 place-items-center rounded-full bg-gradient-to-b from-[#2b2b2b] to-ink shadow-[0_0_80px_10px_rgba(255,255,255,0.08)] md:ml-[calc(30%-4.5rem)]"
+            className="relative grid h-36 w-36 place-items-center overflow-hidden rounded-full bg-gradient-to-b from-[#3a3a3a] to-ink shadow-[0_0_80px_10px_rgba(255,255,255,0.1)] md:ml-[calc(30%-4.5rem)]"
           >
-            <span className="font-display text-5xl font-bold">
-              K<span className="text-brand">.</span>
-            </span>
+            <img src="/profile.webp" alt="" className="h-full w-full rounded-full object-cover object-top grayscale" draggable={false} />
           </motion.div>
           <SectionLabel index="07">
             <span>Contact</span>
@@ -201,88 +200,117 @@ export function Contact() {
   )
 }
 
-/* ================= Chat buddy: client-side retrieval over the resume ================= */
-type Doc = { src: string; text: string }
-function buildCorpus(): Doc[] {
-  const d: Doc[] = [
-    { src: 'Profile', text: `${profile.name} is an ${profile.title} based in ${profile.location}. ${profile.summary}` },
-    { src: 'Contact', text: `Email ${profile.email}, phone ${profile.phone}. LinkedIn: ${profile.linkedin}. GitHub: ${profile.github}. Open to AI/ML, agentic AI and RAG roles. Reach out to hire or collaborate.` },
-  ]
-  experience.forEach((e) => {
-    d.push({ src: e.company, text: `${e.role} at ${e.company} (${e.period}, ${e.place}). Work experience job.` })
-    e.points.forEach((p) => d.push({ src: e.company, text: p }))
-  })
-  projects.forEach((p) => d.push({ src: p.title, text: `${p.title}: ${p.blurb} Stack: ${p.stack.join(', ')}.` }))
-  skillGroups.forEach((g) => d.push({ src: `Skills · ${g.title}`, text: `${g.title} skills: ${g.items.join(', ')}.` }))
-  education.forEach((e) => d.push({ src: 'Education', text: `${e.degree} at ${e.school}, ${e.period}, ${e.score}. Education study college degree.` }))
-  return d
-}
-const STOP = new Set('the a an is are what which who how does do did his he him of in on to for and or with about me tell you your has have can any at by from i'.split(' '))
-const tok = (s: string) => s.toLowerCase().replace(/[^a-z0-9+#.\s]/g, ' ').split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w))
+/* ================= Chat buddy: Cactus Needle 3 on-device, scoped to Karmukilan ================= */
+type Msg = { role: 'user' | 'ai'; text: string; meta?: Omit<Answer, 'text'> }
+type Status = 'off' | 'loading' | 'ready' | 'error'
+const SUGGEST = ['What does he do at CubeAI?', 'Does he know LangGraph?', 'Tell me about the voice agents', 'Where did he study?', 'How can I hire him?']
 
-function useRetriever() {
-  return useMemo(() => {
-    const docs = buildCorpus().map((d) => ({ ...d, toks: tok(d.text + ' ' + d.src) }))
-    const df = new Map<string, number>()
-    docs.forEach((d) => new Set(d.toks).forEach((t) => df.set(t, (df.get(t) ?? 0) + 1)))
-    const N = docs.length
-    const avg = docs.reduce((a, d) => a + d.toks.length, 0) / N
-    return (q: string, k = 3) =>
-      docs
-        .map((d) => {
-          let s = 0
-          tok(q).forEach((t) => {
-            const tf = d.toks.filter((x) => x === t || (t.length > 3 && x.startsWith(t.slice(0, -1)))).length
-            if (!tf) return
-            const n = df.get(t) ?? 0
-            s += Math.log(1 + (N - n + 0.5) / (n + 0.5)) * ((tf * 2.2) / (tf + 1.2 * (0.25 + 0.75 * (d.toks.length / avg))))
-          })
-          return { d, s }
-        })
-        .filter((r) => r.s > 0)
-        .sort((a, b) => b.s - a.s)
-        .slice(0, k)
+function useNeedle() {
+  const worker = useRef<Worker | null>(null)
+  const pending = useRef(new Map<number, (v: { data?: Record<string, unknown>; error?: string }) => void>())
+  const [status, setStatus] = useState<Status>('off')
+  const [progress, setProgress] = useState({ value: 0, label: '' })
+  const [error, setError] = useState('')
+  const seq = useRef(0)
+
+  const load = useCallback(() => {
+    if (worker.current) return
+    if (typeof WebAssembly === 'undefined' || typeof BigInt64Array === 'undefined') {
+      setStatus('error')
+      setError('This browser cannot run WebAssembly models.')
+      return
+    }
+    const w = new Worker(new URL('../../lib/needle.worker.ts', import.meta.url), { type: 'module' })
+    worker.current = w
+    setStatus('loading')
+    w.onmessage = (e) => {
+      const m = e.data
+      if (m.type === 'progress') setProgress({ value: m.value, label: m.label })
+      else if (m.type === 'ready') setStatus('ready')
+      else if (m.type === 'result') pending.current.get(m.id)?.({ data: m.data })
+      else if (m.type === 'error') {
+        if (m.id != null && pending.current.has(m.id)) pending.current.get(m.id)!({ error: m.message })
+        else {
+          setStatus('error')
+          setError(m.message)
+          w.terminate()
+          worker.current = null
+        }
+      }
+    }
+    w.postMessage({ type: 'init', system: SYSTEM, tools: JSON.stringify(TOOLS) })
   }, [])
+
+  const complete = useCallback(
+    (text: string) =>
+      new Promise<{ data?: Record<string, unknown>; error?: string }>((resolve) => {
+        const id = ++seq.current
+        pending.current.set(id, (v) => (pending.current.delete(id), resolve(v)))
+        worker.current!.postMessage({ type: 'complete', id, text })
+      }),
+    [],
+  )
+  useEffect(() => () => worker.current?.terminate(), [])
+  return { status, progress, error, load, complete }
 }
 
-type Msg = { role: 'user' | 'ai'; text: string; sources?: string[] }
-const SUGGEST = ['What does he do at CubeAI?', 'Experience with RAG?', 'LLM serving tools?', 'Edge AI work?', 'How to contact?']
+const fmtCall = (c: ToolCall) => {
+  const args = Object.entries(c.arguments ?? {})
+    .filter(([, v]) => v !== '' && v != null)
+    .map(([k, v]) => `${k}: ${JSON.stringify(v).slice(0, 28)}`)
+  return `${c.name}(${args.join(', ')})`
+}
 
 export function ChatBuddy() {
   const [open, setOpen] = useState(false)
-  const retrieve = useRetriever()
+  const needle = useNeedle()
   const [msgs, setMsgs] = useState<Msg[]>([
-    { role: 'ai', text: "Hi! I'm Karmukilan's portfolio assistant. I answer from his resume using retrieval, and every answer cites its sources. Ask me anything." },
+    { role: 'ai', text: "Hi! I'm Karmukilan's portfolio assistant. I only answer questions about him: his work, projects, skills, education and how to reach him." },
   ])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight, behavior: 'smooth' })
-  }, [msgs])
+  }, [msgs, needle.status])
 
-  const ask = (q: string) => {
+  const respond = async (q: string): Promise<Answer> => {
+    if (needle.status === 'ready') {
+      const r = await needle.complete(q)
+      if (r.data) {
+        const d = r.data as { function_calls?: ToolCall[]; confidence?: number; decode_tps?: number }
+        const known = new Set(TOOLS.map((t) => t.name))
+        const calls = (d.function_calls ?? []).filter((c) => known.has(c.name)).slice(0, 2)
+        const meta = { engine: 'needle' as const, confidence: d.confidence ?? undefined, tps: d.decode_tps ?? undefined }
+        if (!calls.length) return { text: REFUSAL, calls: [], refused: true, ...meta }
+        return { text: calls.map(runTool).filter(Boolean).join('\n\n'), calls, ...meta }
+      }
+      console.warn('Needle 3 failed, using local router:', r.error)
+    }
+    const calls = localRoute(q)
+    if (!calls.length) return { text: REFUSAL, calls: [], refused: true, engine: 'local' }
+    return { text: calls.map(runTool).join('\n\n'), calls, engine: 'local' }
+  }
+
+  const ask = async (q: string) => {
     if (!q.trim() || busy) return
     setInput('')
     setBusy(true)
-    const hits = retrieve(q)
-    const answer = hits.length
-      ? hits.map((h) => h.d.text).join(' ')
-      : "I couldn't find that in the resume. Try RAG, agents, FastAPI, vLLM, projects, experience or education, or email him directly."
-    setMsgs((m) => [...m, { role: 'user', text: q }, { role: 'ai', text: '', sources: [...new Set(hits.map((h) => h.d.src))] }])
+    setMsgs((m) => [...m, { role: 'user', text: q }, { role: 'ai', text: '' }])
+    const { text, ...meta } = await respond(q)
     let i = 0
     const id = setInterval(() => {
-      i += 3
+      i += 4
       setMsgs((m) => {
         const c = [...m]
-        c[c.length - 1] = { ...c[c.length - 1], text: answer.slice(0, i) }
+        c[c.length - 1] = { role: 'ai', text: text.slice(0, i), meta: i >= text.length ? meta : undefined }
         return c
       })
-      if (i >= answer.length) {
+      if (i >= text.length) {
         clearInterval(id)
         setBusy(false)
       }
-    }, 14)
+    }, 12)
   }
 
   return (
@@ -307,30 +335,66 @@ export function ChatBuddy() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 30, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-            className="fixed bottom-20 right-4 z-[90] flex h-[min(560px,75vh)] w-[min(400px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]"
+            className="fixed bottom-20 right-4 z-[90] flex h-[min(600px,78vh)] w-[min(410px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]"
           >
             <div className="flex items-center gap-3 bg-ink px-5 py-4 text-white">
               <span className="relative grid h-9 w-9 place-items-center rounded-full bg-brand">
                 <Bot size={18} />
-                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-ink bg-emerald-400" />
+                <span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-ink ${needle.status === 'ready' ? 'bg-emerald-400' : 'bg-white/40'}`} />
               </span>
-              <div>
-                <div className="text-sm font-semibold">KDK · portfolio agent</div>
-                <div className="font-mono text-[10px] text-white/45">retrieval: bm25 · k=3 · grounded</div>
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">Ask about Karmukilan</div>
+                <div className="truncate font-mono text-[10px] text-white/50">
+                  {needle.status === 'ready' ? 'Cactus Needle 3 · on-device · tool calling' : 'local router · resume tools'}
+                </div>
               </div>
             </div>
+
             <div ref={box} data-lenis-prevent className="flex-1 space-y-3 overflow-y-auto bg-paper p-4">
+              {needle.status !== 'ready' && (
+                <div className="rounded-xl border border-ink/10 bg-white p-3.5 text-xs">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <Cpu size={14} className="text-brand" /> Run Cactus Needle 3 on your device
+                  </div>
+                  <p className="mt-1.5 leading-relaxed text-ink/60">
+                    A 35 MB tool-calling model that runs in your browser. It picks which part of the resume answers you, and refuses anything else. Nothing leaves your device.
+                  </p>
+                  {needle.status === 'off' && (
+                    <button onClick={needle.load} className="mt-2.5 rounded-md bg-ink px-3 py-1.5 font-medium text-white transition hover:bg-brand">
+                      Load model
+                    </button>
+                  )}
+                  {needle.status === 'loading' && (
+                    <div className="mt-2.5">
+                      <div className="h-1.5 overflow-hidden rounded-full bg-ink/10">
+                        <div className="h-full bg-brand transition-[width]" style={{ width: `${Math.round(needle.progress.value * 100)}%` }} />
+                      </div>
+                      <div className="mt-1 font-mono text-[10px] text-ink/50">
+                        {needle.progress.label || 'starting'} · {Math.round(needle.progress.value * 100)}%
+                      </div>
+                    </div>
+                  )}
+                  {needle.status === 'error' && <p className="mt-2 text-rose">Couldn&apos;t start Needle 3 ({needle.error}). Using the local router instead.</p>}
+                </div>
+              )}
               {msgs.map((m, i) => (
                 <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : ''}`}>
-                  <div className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${m.role === 'user' ? 'bg-ink text-white' : 'bg-white text-ink/80 shadow-sm'}`}>
+                  <div className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${m.role === 'user' ? 'bg-ink text-white' : 'bg-white text-ink/80 shadow-sm'}`}>
                     {m.text || <span className="caret" />}
-                    {m.sources && m.sources.length > 0 && m.text && (
+                    {m.meta && (
                       <div className="mt-2 flex flex-wrap gap-1">
-                        {m.sources.map((s, k) => (
-                          <span key={s} className="rounded bg-brand/10 px-1.5 py-0.5 font-mono text-[10px] text-brand">
-                            [{k + 1}] {s}
+                        {m.meta.calls.map((c, k) => (
+                          <span key={k} className="rounded bg-brand/10 px-1.5 py-0.5 font-mono text-[10px] text-brand">
+                            {fmtCall(c)}
                           </span>
                         ))}
+                        {m.meta.refused && <span className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[10px] text-ink/50">no tool · out of scope</span>}
+                        {m.meta.engine === 'needle' && m.meta.confidence != null && (
+                          <span className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[10px] text-ink/50">conf {m.meta.confidence.toFixed(2)}</span>
+                        )}
+                        {m.meta.engine === 'needle' && m.meta.tps != null && (
+                          <span className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[10px] text-ink/50">{Math.round(m.meta.tps)} tok/s</span>
+                        )}
                       </div>
                     )}
                   </div>
@@ -346,8 +410,8 @@ export function ChatBuddy() {
                 </div>
               )}
             </div>
-            <form onSubmit={(e) => (e.preventDefault(), ask(input))} className="flex gap-2 border-t border-ink/10 p-3">
-              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about skills, projects…" className="flex-1 rounded-lg bg-paper px-3 py-2.5 text-sm outline-none focus:ring-1 focus:ring-brand" />
+            <form onSubmit={(e: FormEvent) => (e.preventDefault(), ask(input))} className="flex gap-2 border-t border-ink/10 p-3">
+              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about Karmukilan…" className="flex-1 rounded-lg bg-paper px-3 py-2.5 text-sm outline-none focus:ring-1 focus:ring-brand" />
               <button disabled={busy} className="grid h-10 w-10 place-items-center rounded-lg bg-ink text-white transition hover:bg-brand disabled:opacity-40" aria-label="Send">
                 <Send size={15} />
               </button>

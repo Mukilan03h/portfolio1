@@ -134,15 +134,27 @@ export function Nav() {
 function Portrait() {
   const [ok, setOk] = useState(true)
   return (
-    <div className="absolute left-1/2 top-1/2 aspect-square w-[52%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-ink shadow-2xl">
+    <div className="absolute left-1/2 top-1/2 aspect-square w-[54%] -translate-x-1/2 -translate-y-[46%]">
+      <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_35%_25%,#ff9a55,#f26b1d_45%,#8a3a12)] shadow-[0_30px_60px_-20px_rgba(138,58,18,0.7)]" />
       {ok ? (
-        <img src="/profile.png" alt="Karmukilan D K" onError={() => setOk(false)} className="h-full w-full object-cover grayscale transition duration-700 hover:grayscale-0" />
+        /* bottom half clipped to the circle, head allowed to rise above it */
+        <div className="absolute inset-x-0 bottom-0 h-[140%] overflow-hidden rounded-b-full">
+          <motion.img
+            src="/profile.webp"
+            alt="Karmukilan D K"
+            onError={() => setOk(false)}
+            initial={{ y: '18%', opacity: 0 }}
+            animate={{ y: '0%', opacity: 1 }}
+            transition={{ delay: 0.5, duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute -bottom-[3%] left-1/2 w-[128%] max-w-none -translate-x-1/2 drop-shadow-[0_20px_30px_rgba(0,0,0,0.35)]"
+            draggable={false}
+          />
+        </div>
       ) : (
-        <div className="relative grid h-full w-full place-items-center bg-[radial-gradient(circle_at_50%_30%,#2a2a2a,#0b0b0b_70%)]">
+        <div className="absolute inset-0 grid place-items-center rounded-full bg-ink">
           <span className="font-display text-[5.5vw] font-bold leading-none text-white md:text-7xl">
             K<span className="text-brand">D</span>K
           </span>
-          <span className="absolute bottom-[18%] font-mono text-[10px] tracking-[0.3em] text-white/40">AI · ML</span>
         </div>
       )}
     </div>

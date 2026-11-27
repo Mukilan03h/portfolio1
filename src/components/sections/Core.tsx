@@ -287,7 +287,7 @@ function AgentTrace() {
           <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
           <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
           <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-          <span className="ml-3 font-mono text-xs text-white/40">langgraph · enterprise-search-agent · trace</span>
+          <span className="ml-3 font-mono text-xs text-white/40">langgraph · enterprise-search-agent · illustrative trace</span>
         </div>
         <div className="min-h-[240px] space-y-1.5 p-5 font-mono text-[12px] md:text-sm">
           {TRACE.slice(0, n).map(([k, v], i) => (
