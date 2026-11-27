@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRight, Menu, MessageCircle, X } from 'lucide-react'
-import { siDocker, siFastapi, siHuggingface, siLangchain, siNvidia, siPython, type SimpleIcon } from 'simple-icons'
+import { TechLogo } from '../bits/TechLogo'
+import { TECH } from '../../lib/tech'
 import { profile } from '../../lib/data'
 import { CountUp, SplitText } from '../bits'
 
-/* ---------- Nav: centered pill group, lime active state ---------- */
+/* ---------- Nav: centered pill group, blue active state ---------- */
 const LINKS = [
   ['Home', '#top'],
   ['About', '#about'],
+  ['Stack', '#stack'],
   ['Work', '#experience'],
   ['Projects', '#projects'],
   ['Contact', '#contact'],
@@ -33,14 +35,14 @@ export function Nav() {
         className="sticky top-0 z-50 bg-white"
       >
         <nav className="mx-auto flex max-w-[1280px] items-center justify-between px-4 py-4 md:px-6">
-          <a href="#top" aria-label="Home" className="grid h-10 w-10 place-items-center rounded-full bg-ink font-semibold text-lime">
+          <a href="#top" aria-label="Home" className="grid h-10 w-10 place-items-center rounded-full bg-ink font-semibold text-accent-light">
             K
           </a>
           <ul className="hidden items-center gap-1 rounded-full bg-mist p-1 md:flex">
             {LINKS.map(([l, h]) => (
               <li key={h}>
-                <a href={h} className={`relative block rounded-full px-4 py-1.5 text-sm transition ${active === h ? 'text-ink' : 'text-ink/60 hover:text-ink'}`}>
-                  {active === h && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-0 rounded-full bg-lime" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
+                <a href={h} className={`relative block rounded-full px-4 py-1.5 text-sm transition ${active === h ? 'text-white' : 'text-ink/60 hover:text-ink'}`}>
+                  {active === h && <motion.span layoutId="nav-pill" className="absolute inset-0 -z-0 rounded-full bg-accent" transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} />}
                   <span className="relative">{l}</span>
                 </a>
               </li>
@@ -84,7 +86,7 @@ export function Nav() {
 }
 
 /* ---------- "EXP in" tool card ---------- */
-const EXP: SimpleIcon[] = [siPython, siFastapi, siLangchain, siHuggingface, siNvidia, siDocker]
+const EXP = ['python', 'fastapi', 'langgraph', 'langchain', 'vllm', 'nvidia', 'huggingface', 'docker', 'postgresql']
 function ExpCard() {
   const [on, setOn] = useState(2)
   useEffect(() => {
@@ -95,21 +97,34 @@ function ExpCard() {
     <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md">
       <div className="text-center text-xs text-white/70">EXP in :</div>
       <div className="mt-3 grid grid-cols-3 gap-2.5">
-        {EXP.map((ic, i) => (
+        {EXP.map((k, i) => (
           <motion.span
-            key={ic.slug}
-            title={ic.title}
-            animate={{ backgroundColor: on === i ? '#ffffff' : 'rgba(255,255,255,0.06)', scale: on === i ? 1.08 : 1 }}
+            key={k}
+            title={TECH[k].name}
+            animate={{ backgroundColor: on === i ? '#ffffff' : 'rgba(255,255,255,0.06)', scale: on === i ? 1.1 : 1 }}
             transition={{ duration: 0.35 }}
-            className="grid h-9 w-9 place-items-center rounded-full"
+            className="grid h-10 w-10 place-items-center rounded-full text-white/75"
           >
-            <svg viewBox="0 0 24 24" width="15" height="15" fill={on === i ? '#0d0d0d' : 'rgba(255,255,255,0.75)'}>
-              <path d={ic.path} />
-            </svg>
+            <TechLogo id={k} size={17} color={on === i} />
           </motion.span>
         ))}
       </div>
     </div>
+  )
+}
+
+function Role() {
+  const [i, setI] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setI((v) => (v + 1) % profile.roles.length), 2600)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <AnimatePresence mode="wait">
+      <motion.span key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }} className="caret inline-block text-white">
+        {profile.roles[i].toLowerCase()}
+      </motion.span>
+    </AnimatePresence>
   )
 }
 
@@ -127,7 +142,7 @@ export function Hero() {
   const py = useSpring(useTransform(my, [-1, 1], [-8, 8]), { stiffness: 80, damping: 20 })
   const gx = useTransform(mx, [-1, 1], ['35%', '65%'])
   const gy = useTransform(my, [-1, 1], ['25%', '45%'])
-  const glow = useTransform([gx, gy], ([x, y]) => `radial-gradient(520px circle at ${x} ${y}, rgba(200,240,60,0.10), transparent 60%)`)
+  const glow = useTransform([gx, gy], ([x, y]) => `radial-gradient(520px circle at ${x} ${y}, rgba(47,107,255,0.22), transparent 60%)`)
   const { scrollY } = useScroll()
   const scale = useTransform(scrollY, [0, 600], [1, 0.97])
 
@@ -169,7 +184,7 @@ export function Hero() {
 
         {/* copy */}
         <div className="relative px-6 pt-14 md:px-12 md:pt-0 md:my-auto">
-          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="text-lg text-lime">
+          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="text-lg text-accent-light">
             Hey <span className="inline-block origin-[70%_70%] animate-[wave_2.4s_ease-in-out_1s_infinite]">👋</span> I&apos;m Karmukilan
           </motion.p>
           <h1 className="mt-3 text-[clamp(2.9rem,7vw,6rem)] font-semibold leading-[0.98] tracking-tight" style={{ perspective: 600 }}>
@@ -180,8 +195,11 @@ export function Hero() {
               <SplitText text="Developer" delay={0.6} />
             </span>
           </h1>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-5 font-mono text-sm text-white/60 md:text-base">
+            <span className="text-accent-light">$</span> whoami <span className="text-white/30">→</span> <Role />
+          </motion.div>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} className="mt-8 flex items-center gap-4">
-            <a href="#contact" className="group inline-flex items-center gap-1.5 rounded-full bg-lime px-6 py-2.5 text-sm font-medium text-ink transition hover:bg-white">
+            <a href="#contact" className="group inline-flex items-center gap-1.5 rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-white transition hover:bg-white">
               Hire Me <ArrowUpRight size={16} className="transition group-hover:rotate-45" />
             </a>
             <a href={profile.resume} download className="text-sm text-white/60 underline-offset-4 transition hover:text-white hover:underline">

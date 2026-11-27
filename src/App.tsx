@@ -3,8 +3,8 @@ import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Hero, Nav } from './components/sections/Intro'
-import { About, Experience, LogoMarquee, Services } from './components/sections/Core'
-import { ChatBuddy, Contact, Education, Projects } from './components/sections/Work'
+import { About, CodeShowcase, Experience, Services, TechStack } from './components/sections/Core'
+import { ChatBuddy, Contact, Education, GitHubSection, Projects } from './components/sections/Work'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -40,9 +40,11 @@ export default function App() {
         <Hero />
         <About />
         <Services />
-        <LogoMarquee />
+        <TechStack />
+        <CodeShowcase />
         <Experience />
         <Projects />
+        <GitHubSection />
         <Education />
         <Contact />
       </main>

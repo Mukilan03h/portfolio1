@@ -2,37 +2,71 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowUpRight, Bot, Check, Copy, Cpu, GraduationCap, MessageCircle, Send, X } from 'lucide-react'
 import { education, profile, projects } from '../../lib/data'
-import { REFUSAL, SYSTEM, TOOLS, localRoute, runTool, type Answer, type ToolCall } from '../../lib/assistant'
+import { REFUSAL, SYSTEM, TOOLS, localRoute, runTool, smallTalk, type Answer, type ToolCall } from '../../lib/assistant'
 import { Reveal } from '../bits'
 import { Github, Linkedin } from '../bits/brand'
 import { Label } from './Core'
+import { TechLogo } from '../bits/TechLogo'
 
-/* ================= Projects grid ================= */
+/* ================= Projects: architecture built from the real tools ================= */
+function Flow({ flow, accent }: { flow: [string, string][]; accent: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    let id: ReturnType<typeof setInterval> | undefined
+    const io = new IntersectionObserver(([e]) => {
+      clearInterval(id)
+      if (e.isIntersecting) id = setInterval(() => setStep((v) => (v + 1) % flow.length), 900)
+    })
+    io.observe(ref.current!)
+    return () => (io.disconnect(), clearInterval(id))
+  }, [flow.length])
+  return (
+    <div ref={ref} className="grid grid-cols-3 gap-x-2 gap-y-5">
+      {flow.map(([k, label], i) => {
+        const on = i === step
+        const done = i < step
+        return (
+          <div key={i} className="relative flex flex-col items-center text-center">
+            {i % 3 !== 2 && i < flow.length - 1 && (
+              <span className="absolute left-[calc(50%+26px)] right-[calc(-50%+26px)] top-[22px] h-px bg-white/15">
+                <span className="absolute inset-y-0 left-0 bg-accent-light transition-all duration-700" style={{ width: done || on ? '100%' : '0%' }} />
+              </span>
+            )}
+            <span
+              className="relative grid h-11 w-11 place-items-center rounded-xl border transition-all duration-500"
+              style={{ borderColor: on ? accent : 'rgba(255,255,255,0.12)', background: on ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)', boxShadow: on ? `0 0 24px -2px ${accent}` : 'none', color: 'rgba(255,255,255,0.85)' }}
+            >
+              <TechLogo id={k} size={20} color={on} />
+            </span>
+            <span className={`mt-2 text-[11px] leading-tight transition ${on ? 'text-white' : 'text-white/45'}`}>{label}</span>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function ProjectCard({ p, i }: { p: (typeof projects)[number]; i: number }) {
   return (
     <Reveal delay={(i % 2) * 0.08}>
       <article className="group">
-        <div className="dots relative h-72 overflow-hidden rounded-[24px] bg-ink md:h-80">
-          <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-25 blur-3xl transition duration-700 group-hover:opacity-50" style={{ background: p.accent }} />
-          <span className="absolute left-6 top-5 font-mono text-xs text-white/40">{p.id}</span>
-          <div className="absolute inset-x-6 bottom-6 top-14 flex flex-col justify-end transition duration-700 ease-[cubic-bezier(.16,1,.3,1)] group-hover:-translate-y-2">
-            <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur">
-              <div className="flex items-center gap-2 font-mono text-[11px] text-white/50">
-                <span className="h-2 w-2 rounded-full bg-lime" /> {p.kicker}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {p.stack.map((t) => (
-                  <span key={t} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/80">{t}</span>
-                ))}
-              </div>
-            </div>
-            <div className="mt-3 inline-flex w-fit items-center gap-2 rounded-full bg-lime px-3 py-1 text-xs font-medium text-ink">{p.metric}</div>
+        <div className="relative overflow-hidden rounded-[24px] bg-ink p-6 md:p-7">
+          <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full opacity-20 blur-3xl transition duration-700 group-hover:opacity-40" style={{ background: p.accent }} />
+          <div className="relative flex items-center justify-between font-mono text-[11px] text-white/45">
+            <span>
+              {p.id} · {p.kicker}
+            </span>
+            <span className="rounded-full bg-white/10 px-2 py-0.5 text-white/70">architecture</span>
           </div>
-          <span className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition duration-500 group-hover:rotate-45 group-hover:bg-lime group-hover:text-ink">
-            <ArrowUpRight size={18} />
-          </span>
+          <div className="relative mt-7">
+            <Flow flow={p.flow} accent={p.accent} />
+          </div>
         </div>
-        <h3 className="mt-5 text-xl font-semibold tracking-tight md:text-2xl">{p.title}</h3>
+        <div className="mt-5 flex items-start justify-between gap-4">
+          <h3 className="text-xl font-semibold tracking-tight md:text-2xl">{p.title}</h3>
+          <span className="mt-1 shrink-0 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent-2">{p.metric}</span>
+        </div>
         <p className="mt-2 text-sm leading-relaxed text-ink/60">{p.blurb}</p>
       </article>
     </Reveal>
@@ -49,13 +83,112 @@ export function Projects() {
             <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl">Selected work</h2>
           </Reveal>
         </div>
-        <Reveal className="max-w-sm text-ink/60">Enterprise systems, so the code is private. Here&apos;s what each one does and how it&apos;s built.</Reveal>
+        <Reveal className="max-w-sm text-ink/60">Enterprise systems, so the code is private. Each card shows the real pipeline and the tools it runs on.</Reveal>
       </div>
       <div className="mt-12 grid gap-x-6 gap-y-14 md:grid-cols-2">
         {projects.map((p, i) => (
           <ProjectCard key={p.id} p={p} i={i} />
         ))}
       </div>
+    </section>
+  )
+}
+
+/* ================= GitHub: live public stats ================= */
+const LANG_COLORS: Record<string, string> = { TypeScript: '#3178c6', Python: '#3572A5', JavaScript: '#f1e05a', Kotlin: '#A97BFF', Rust: '#dea584', Go: '#00ADD8', HTML: '#e34c26', CSS: '#563d7c', Java: '#b07219', Dart: '#00B4AB', Shell: '#89e051' }
+type GH = { repos: number; followers: number; langs: [string, number][]; active30: number }
+function useGitHub(user: string) {
+  const [data, setData] = useState<GH | null>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    const key = 'gh:' + user
+    try {
+      const c = sessionStorage.getItem(key)
+      if (c) return setData(JSON.parse(c))
+    } catch {
+      /* no storage */
+    }
+    Promise.all([
+      fetch(`https://api.github.com/users/${user}`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+      fetch(`https://api.github.com/users/${user}/repos?per_page=100&sort=pushed`).then((r) => (r.ok ? r.json() : Promise.reject(r.status))),
+    ])
+      .then(([u, repos]: [{ public_repos: number; followers: number }, { language: string | null; pushed_at: string; fork: boolean }[]]) => {
+        const counts = new Map<string, number>()
+        repos.filter((r) => !r.fork && r.language).forEach((r) => counts.set(r.language!, (counts.get(r.language!) ?? 0) + 1))
+        const month = Date.now() - 30 * 864e5
+        const d: GH = {
+          repos: u.public_repos,
+          followers: u.followers,
+          langs: [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6),
+          active30: repos.filter((r) => Date.parse(r.pushed_at) > month).length,
+        }
+        setData(d)
+        try {
+          sessionStorage.setItem(key, JSON.stringify(d))
+        } catch {
+          /* ignore */
+        }
+      })
+      .catch(() => setFailed(true))
+  }, [user])
+  return { data, failed }
+}
+
+export function GitHubSection() {
+  const user = profile.github.split('/').pop()!
+  const { data, failed } = useGitHub(user)
+  const total = data?.langs.reduce((a, [, n]) => a + n, 0) ?? 1
+  return (
+    <section id="github" className="mx-auto max-w-[1280px] px-5 pb-24 md:px-12 md:pb-32">
+      <Reveal>
+        <a href={profile.github} target="_blank" rel="noreferrer" className="group grid gap-8 rounded-[24px] border border-ink/10 p-6 transition hover:border-accent/40 hover:shadow-[0_30px_70px_-40px_rgba(47,107,255,0.6)] md:grid-cols-[1fr_1.4fr] md:p-10">
+          <div>
+            <Label>Open source</Label>
+            <div className="mt-4 flex items-center gap-3">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-ink text-white">
+                <Github size={22} />
+              </span>
+              <div>
+                <div className="text-xl font-semibold">github.com/{user}</div>
+                <div className="text-sm text-ink/50">Live from the GitHub API</div>
+              </div>
+            </div>
+            <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+              View profile <ArrowUpRight size={15} className="transition group-hover:rotate-45" />
+            </span>
+          </div>
+          <div>
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                ['Public repos', data?.repos],
+                ['Pushed in 30 days', data?.active30],
+                ['Followers', data?.followers],
+              ].map(([l, v]) => (
+                <div key={l as string} className="rounded-2xl bg-mist p-4">
+                  <div className="text-3xl font-semibold tabular-nums">{v ?? (failed ? '—' : <span className="inline-block h-7 w-10 animate-pulse rounded bg-ink/10" />)}</div>
+                  <div className="mt-1 text-xs text-ink/55">{l as string}</div>
+                </div>
+              ))}
+            </div>
+            <div className="mt-5">
+              <div className="flex h-2.5 overflow-hidden rounded-full bg-mist">
+                {data?.langs.map(([l, n]) => (
+                  <span key={l} style={{ width: `${(n / total) * 100}%`, background: LANG_COLORS[l] ?? '#9ca3af' }} />
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ink/60">
+                {data?.langs.map(([l, n]) => (
+                  <span key={l} className="flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full" style={{ background: LANG_COLORS[l] ?? '#9ca3af' }} />
+                    {l} {Math.round((n / total) * 100)}%
+                  </span>
+                ))}
+                {failed && <span>GitHub stats are unavailable right now. Open the profile to browse repositories.</span>}
+              </div>
+            </div>
+          </div>
+        </a>
+      </Reveal>
     </section>
   )
 }
@@ -75,7 +208,7 @@ export function Education() {
           <Reveal key={e.degree} delay={i * 0.06}>
             <div className={`flex flex-col justify-between gap-3 rounded-2xl p-6 sm:flex-row sm:items-center ${i === 0 ? 'bg-ink text-white' : 'bg-mist'}`}>
               <div className="flex items-start gap-4">
-                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${i === 0 ? 'bg-lime text-ink' : 'bg-white'}`}>
+                <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${i === 0 ? 'bg-accent text-white' : 'bg-white'}`}>
                   <GraduationCap size={18} />
                 </span>
                 <div>
@@ -84,7 +217,7 @@ export function Education() {
                 </div>
               </div>
               <div className="flex gap-4 text-sm sm:flex-col sm:items-end sm:gap-0">
-                <span className={`font-semibold ${i === 0 ? 'text-lime' : ''}`}>{e.score}</span>
+                <span className={`font-semibold ${i === 0 ? 'text-accent-light' : ''}`}>{e.score}</span>
                 <span className={i === 0 ? 'text-white/45' : 'text-ink/45'}>{e.period}</span>
               </div>
             </div>
@@ -112,7 +245,7 @@ export function Contact() {
       location.href = `mailto:${profile.email}`
     }
   }
-  const field = 'w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-lime'
+  const field = 'w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-accent'
   return (
     <section id="contact" className="mx-auto max-w-[1280px] px-3 pb-3 md:px-6 md:pb-6">
       <div className="dots overflow-hidden rounded-[28px] bg-ink text-white">
@@ -121,12 +254,12 @@ export function Contact() {
             <p className="text-sm text-white/55">(Contact)</p>
             <Reveal>
               <h2 className="mt-3 text-5xl font-semibold leading-[1] tracking-tight md:text-7xl">
-                Let&apos;s work <span className="text-lime">together.</span>
+                Let&apos;s work <span className="text-accent-light">together.</span>
               </h2>
             </Reveal>
             <Reveal className="mt-6 max-w-md text-white/60">Hiring for agentic AI, RAG or LLM platform work, or have an idea that needs an AI engineer? Send a note.</Reveal>
             <Reveal className="mt-8 flex flex-wrap items-center gap-3">
-              <button onClick={copy} className="inline-flex items-center gap-2 rounded-full bg-lime px-5 py-2.5 text-sm font-medium text-ink transition hover:bg-white">
+              <button onClick={copy} className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white">
                 {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? 'Copied' : profile.email}
               </button>
               <a href={profile.phoneHref} className="rounded-full border border-white/15 px-5 py-2.5 text-sm transition hover:border-white">
@@ -146,7 +279,7 @@ export function Contact() {
               <input required placeholder="Your name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className={field} />
               <input required type="email" placeholder="Email address" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} className={field} />
               <textarea required rows={5} placeholder="Tell me about the project or role" value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} className={field + ' resize-none'} />
-              <button className="group flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 text-sm font-medium text-ink transition hover:bg-lime">
+              <button className="group flex w-full items-center justify-center gap-2 rounded-xl bg-white py-3 text-sm font-medium text-white transition hover:bg-accent">
                 Send message <Send size={14} className="transition group-hover:translate-x-0.5" />
               </button>
               <p className="text-center text-xs text-white/35">Opens your email app with the message filled in.</p>
@@ -163,12 +296,12 @@ export function Contact() {
               ].map(([Icon, href, label]) => {
                 const I = Icon as typeof Linkedin
                 return (
-                  <a key={label as string} href={href as string} target="_blank" rel="noreferrer" aria-label={label as string} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-lime hover:text-ink">
+                  <a key={label as string} href={href as string} target="_blank" rel="noreferrer" aria-label={label as string} className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-accent hover:text-white">
                     <I size={15} />
                   </a>
                 )
               })}
-              <a href={profile.resume} download className="ml-1 rounded-full bg-white/10 px-4 py-2 text-white transition hover:bg-lime hover:text-ink">
+              <a href={profile.resume} download className="ml-1 rounded-full bg-white/10 px-4 py-2 text-white transition hover:bg-accent hover:text-white">
                 Resume
               </a>
             </div>
@@ -253,22 +386,48 @@ export function ChatBuddy() {
     box.current?.scrollTo({ top: box.current.scrollHeight, behavior: 'smooth' })
   }, [msgs, needle.status])
 
+  /* start Needle 3 as soon as the page has finished loading (skipped on data-saver connections) */
+  const { load } = needle
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (conn?.saveData) return
+    let idle = 0
+    const start = () => {
+      const ric = (window as Window & { requestIdleCallback?: (cb: () => void, o?: object) => number }).requestIdleCallback
+      idle = ric ? ric(load, { timeout: 2500 }) : window.setTimeout(load, 800)
+    }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => {
+      window.removeEventListener('load', start)
+      clearTimeout(idle)
+    }
+  }, [load])
+
   const respond = async (q: string): Promise<Answer> => {
+    const chat = smallTalk(q)
+    if (chat) return { text: chat, calls: [], engine: needle.status === 'ready' ? 'needle' : 'local' }
+    const local = localRoute(q)
     if (needle.status === 'ready') {
       const r = await needle.complete(q)
       if (r.data) {
-        const d = r.data as { function_calls?: ToolCall[]; confidence?: number; decode_tps?: number }
+        const d = r.data as { function_calls?: ToolCall[]; suppressed_calls?: ToolCall[]; confidence?: number | null; decode_tps?: number }
         const known = new Set(TOOLS.map((t) => t.name))
-        const calls = (d.function_calls ?? []).filter((c) => known.has(c.name)).slice(0, 2)
         const meta = { engine: 'needle' as const, confidence: d.confidence ?? undefined, tps: d.decode_tps ?? undefined }
+        let calls = (d.function_calls ?? []).filter((c) => known.has(c.name)).slice(0, 2)
+        // Needle unsure (call withheld below its confidence floor, or low score): trust the
+        // keyword router when it found something, otherwise use the withheld call
+        if (!calls.length || (d.confidence ?? 1) < 0.35) {
+          const held = (d.suppressed_calls ?? []).filter((c) => known.has(c.name)).slice(0, 2)
+          calls = local.length ? local : held.length ? held : calls
+        }
         if (!calls.length) return { text: REFUSAL, calls: [], refused: true, ...meta }
-        return { text: calls.map(runTool).filter(Boolean).join('\n\n'), calls, ...meta }
+        return { text: calls.map((c) => runTool(c, q)).filter(Boolean).join('\n\n'), calls, ...meta }
       }
       console.warn('Needle 3 failed, using local router:', r.error)
     }
-    const calls = localRoute(q)
-    if (!calls.length) return { text: REFUSAL, calls: [], refused: true, engine: 'local' }
-    return { text: calls.map(runTool).join('\n\n'), calls, engine: 'local' }
+    if (!local.length) return { text: REFUSAL, calls: [], refused: true, engine: 'local' }
+    return { text: local.map((c) => runTool(c, q)).join('\n\n'), calls: local, engine: 'local' }
   }
 
   const ask = async (q: string) => {
@@ -299,11 +458,11 @@ export function ChatBuddy() {
         initial={{ opacity: 0, scale: 0.6 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ delay: 2.4 }}
-        className="fixed bottom-5 right-5 z-[90] flex items-center gap-2 rounded-full bg-ink py-2 pl-2 pr-5 text-sm font-medium text-white shadow-2xl ring-1 ring-white/10 transition hover:bg-lime hover:text-ink"
+        className="fixed bottom-5 right-5 z-[90] flex items-center gap-2 rounded-full bg-ink py-2 pl-2 pr-5 text-sm font-medium text-white shadow-2xl ring-1 ring-white/10 transition hover:bg-accent hover:text-white"
       >
-        <span className="relative grid h-9 w-9 place-items-center rounded-full bg-lime text-ink">
+        <span className="relative grid h-9 w-9 place-items-center rounded-full bg-accent text-white">
           {open ? <X size={16} /> : <MessageCircle size={16} />}
-          {!open && <span className="absolute inset-0 animate-ping rounded-full bg-lime/50" />}
+          {!open && <span className="absolute inset-0 animate-ping rounded-full bg-accent/40" />}
         </span>
         Chat buddy
       </motion.button>
@@ -317,43 +476,36 @@ export function ChatBuddy() {
             className="fixed bottom-20 right-4 z-[90] flex h-[min(600px,78vh)] w-[min(410px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.5)]"
           >
             <div className="flex items-center gap-3 bg-ink px-5 py-4 text-white">
-              <span className="relative grid h-9 w-9 place-items-center rounded-full bg-lime text-ink">
+              <span className="relative grid h-9 w-9 place-items-center rounded-full bg-accent text-white">
                 <Bot size={18} />
                 <span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-ink ${needle.status === 'ready' ? 'bg-emerald-400' : 'bg-white/40'}`} />
               </span>
               <div className="min-w-0">
                 <div className="text-sm font-semibold">Ask about Karmukilan</div>
                 <div className="truncate font-mono text-[10px] text-white/50">
-                  {needle.status === 'ready' ? 'Cactus Needle 3 · on-device · tool calling' : 'local router · resume tools'}
+                  {needle.status === 'ready' ? 'Cactus Needle 3 · running on your device' : needle.status === 'loading' ? `loading Needle 3… ${Math.round(needle.progress.value * 100)}%` : 'resume tools · local router'}
                 </div>
               </div>
             </div>
 
             <div ref={box} data-lenis-prevent className="flex-1 space-y-3 overflow-y-auto bg-mist p-4">
-              {needle.status !== 'ready' && (
-                <div className="rounded-xl border border-ink/10 bg-white p-3.5 text-xs">
-                  <div className="flex items-center gap-2 font-semibold">
-                    <Cpu size={14} className="text-ink" /> Run Cactus Needle 3 on your device
+              {needle.status === 'loading' && (
+                <div className="rounded-xl border border-ink/10 bg-white px-3.5 py-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <Cpu size={13} className="text-accent" /> Loading Cactus Needle 3 on your device
+                    </span>
+                    <span className="font-mono text-ink/50">{Math.round(needle.progress.value * 100)}%</span>
                   </div>
-                  <p className="mt-1.5 leading-relaxed text-ink/60">
-                    A 35 MB tool-calling model that runs in your browser. It picks which part of the resume answers you, and refuses anything else. Nothing leaves your device.
-                  </p>
-                  {needle.status === 'off' && (
-                    <button onClick={needle.load} className="mt-2.5 rounded-md bg-ink px-3 py-1.5 font-medium text-white transition hover:bg-lime hover:text-ink">
-                      Load model
-                    </button>
-                  )}
-                  {needle.status === 'loading' && (
-                    <div className="mt-2.5">
-                      <div className="h-1.5 overflow-hidden rounded-full bg-ink/10">
-                        <div className="h-full bg-lime text-ink transition-[width]" style={{ width: `${Math.round(needle.progress.value * 100)}%` }} />
-                      </div>
-                      <div className="mt-1 font-mono text-[10px] text-ink/50">
-                        {needle.progress.label || 'starting'} · {Math.round(needle.progress.value * 100)}%
-                      </div>
-                    </div>
-                  )}
-                  {needle.status === 'error' && <p className="mt-2 text-red-600">Couldn&apos;t start Needle 3 ({needle.error}). Using the local router instead.</p>}
+                  <div className="mt-2 h-1 overflow-hidden rounded-full bg-ink/10">
+                    <div className="h-full bg-accent transition-[width]" style={{ width: `${Math.round(needle.progress.value * 100)}%` }} />
+                  </div>
+                  <p className="mt-1.5 text-ink/45">You can ask now; answers switch to Needle once it&apos;s ready.</p>
+                </div>
+              )}
+              {needle.status === 'error' && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700">
+                  Needle 3 couldn&apos;t start ({needle.error}). Answers use the local router.
                 </div>
               )}
               {msgs.map((m, i) => (
@@ -363,7 +515,7 @@ export function ChatBuddy() {
                     {m.meta && (
                       <div className="mt-2 flex flex-wrap gap-1">
                         {m.meta.calls.map((c, k) => (
-                          <span key={k} className="rounded bg-lime/40 px-1.5 py-0.5 font-mono text-[10px] text-ink">
+                          <span key={k} className="rounded bg-accent/40 px-1.5 py-0.5 font-mono text-[10px] text-white">
                             {fmtCall(c)}
                           </span>
                         ))}
@@ -390,8 +542,8 @@ export function ChatBuddy() {
               )}
             </div>
             <form onSubmit={(e: FormEvent) => (e.preventDefault(), ask(input))} className="flex gap-2 border-t border-ink/10 p-3">
-              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about Karmukilan…" className="flex-1 rounded-lg bg-mist px-3 py-2.5 text-sm outline-none focus:ring-1 focus:ring-lime-2" />
-              <button disabled={busy} className="grid h-10 w-10 place-items-center rounded-lg bg-ink text-white transition hover:bg-lime hover:text-ink disabled:opacity-40" aria-label="Send">
+              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about Karmukilan…" className="flex-1 rounded-lg bg-mist px-3 py-2.5 text-sm outline-none focus:ring-1 focus:ring-accent" />
+              <button disabled={busy} className="grid h-10 w-10 place-items-center rounded-lg bg-ink text-white transition hover:bg-accent hover:text-white disabled:opacity-40" aria-label="Send">
                 <Send size={15} />
               </button>
             </form>

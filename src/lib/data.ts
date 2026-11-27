@@ -62,6 +62,7 @@ export const experience = [
 export const projects = [
   {
     id: '01',
+    flow: [['pymupdf','Connectors & parsing'],['embeddings','Chunk + embed'],['opensearch','Hybrid index'],['reranker','Rerank'],['langchain','Grounded answer'],['fastapi','API + access control']] as [string, string][],
     title: 'Enterprise Search & Knowledge Assistant',
     kicker: 'RAG · Semantic Search · Access Control',
     blurb:
@@ -72,6 +73,7 @@ export const projects = [
   },
   {
     id: '02',
+    flow: [['ocr','OCR'],['pymupdf','Parse'],['openai','LLM extraction'],['json','Schema validation'],['postgresql','Review history'],['fastapi','REST API']] as [string, string][],
     title: 'AI Document Review & Structured Extraction',
     kicker: 'OCR → LLM · Validation · HITL',
     blurb:
@@ -82,6 +84,7 @@ export const projects = [
   },
   {
     id: '03',
+    flow: [['voice','Speech in'],['langgraph','Plan + route'],['mcp','Tool calls'],['vllm','LLM'],['rest','Business APIs'],['python','Escalation']] as [string, string][],
     title: 'Voice AI & Task-Execution Agents',
     kicker: 'Multi-Agent · Tool Calling · Escalation',
     blurb:
@@ -92,6 +95,7 @@ export const projects = [
   },
   {
     id: '04',
+    flow: [['rest','Weather APIs'],['pandas','Preprocess'],['numpy','Features'],['xgboost','Forecast'],['sklearn','Evaluate'],['python','Reports']] as [string, string][],
     title: 'Renewable Energy Forecasting & Analytics',
     kicker: 'Forecasting · Data APIs · ML',
     blurb:
@@ -102,6 +106,7 @@ export const projects = [
   },
   {
     id: '05',
+    flow: [['pandas','Spreadsheets'],['json','Structured JSON'],['openai','AI assist'],['n8n','Workflow'],['postgresql','Store'],['fastapi','Proposal out']] as [string, string][],
     title: 'AI-Assisted Proposal Generation',
     kicker: 'Automation · JSON Pipelines · n8n',
     blurb:
@@ -112,6 +117,7 @@ export const projects = [
   },
   {
     id: '06',
+    flow: [['raspberrypi','Camera'],['python','Preprocess'],['cv','Detection model'],['tpu','TPU inference'],['raspberrypi','Edge output']] as [string, string][],
     title: 'Edge Object Detection on Raspberry Pi',
     kicker: 'Computer Vision · TPU · Edge',
     blurb:

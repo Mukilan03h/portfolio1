@@ -175,9 +175,9 @@ export function Reveal({ children, delay = 0, className, y = 40 }: { children: R
 /* ---------- SectionLabel ---------- */
 export function SectionLabel({ index, children }: { index: string; children: ReactNode }) {
   return (
-    <div className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-lime-2">
+    <div className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-accent">
       <span className="opacity-50">{index}</span>
-      <span className="h-px w-10 bg-lime" />
+      <span className="h-px w-10 bg-accent" />
       {children}
     </div>
   )
@@ -192,7 +192,7 @@ export function Marquee({ items, reverse, duration = 40 }: { items: string[]; re
         {row.map((t, i) => (
           <span key={i} className="flex shrink-0 items-center gap-4 font-display text-2xl font-medium md:text-4xl">
             {t}
-            <span className="text-xl text-lime-2">✦</span>
+            <span className="text-xl text-accent">✦</span>
           </span>
         ))}
       </div>

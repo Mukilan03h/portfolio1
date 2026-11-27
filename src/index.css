@@ -8,8 +8,10 @@
   --color-mist: #f3f4f1;
   --color-ink: #0d0d0d;
   --color-ink-2: #161616;
-  --color-lime: #c8f03c;
-  --color-lime-2: #b3dc25;
+  --color-accent: #2f6bff;
+  --color-accent-2: #1f4fd6;
+  --color-accent-soft: #e9f0ff;
+  --color-accent-light: #7ea6ff;
   --color-muted: #8b8b8b;
 }
 
@@ -33,8 +35,8 @@ body {
 }
 
 ::selection {
-  background: var(--color-lime);
-  color: var(--color-ink);
+  background: var(--color-accent);
+  color: #fff;
 }
 
 ::-webkit-scrollbar { width: 8px; }
@@ -56,7 +58,7 @@ body {
   content: '|';
   margin-left: 2px;
   animation: blink 1s steps(1) infinite;
-  color: var(--color-lime-2);
+  color: var(--color-accent);
 }
 @keyframes blink { 50% { opacity: 0; } }
 
