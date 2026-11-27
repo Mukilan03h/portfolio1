@@ -16,7 +16,14 @@ export function Label({ children, dark }: { children: React.ReactNode; dark?: bo
 
 /* ---------- About ---------- */
 const ABOUT =
-  "Welcome to my portfolio! I'm Karmukilan, an AI/ML developer who builds AI that actually ships: retrieval-augmented generation, multi-agent systems with LangGraph, document intelligence and the FastAPI services that wire them into real enterprise software, from data ingestion to GPU-served models to the interface people use."
+  "Hi, I'm Karmukilan. I teach machines to read messy PDFs, find the paragraph that actually answers the question, and admit when they don't know. I grew up in Hosur, studied AI in Pollachi, and my favourite moment at work is still the first time a new pipeline runs end to end without a single red line."
+
+const FACTS = [
+  ['📍', 'Hosur, Tamil Nadu'],
+  ['🎓', 'B.Tech AI & DS, class of 2025'],
+  ['💼', 'At CubeAI since May 2025'],
+  ['🤖', "Teaching LLMs to say \"I don't know\""],
+]
 
 export function About() {
   const ref = useRef<HTMLParagraphElement>(null)
@@ -37,7 +44,7 @@ export function About() {
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
         </span>
-        <Label>Available for work</Label>
+        <Label>About me</Label>
       </div>
       <div>
         <p ref={ref} className="max-w-3xl text-2xl font-medium leading-snug tracking-tight md:text-[2rem] md:leading-[1.25]">
@@ -52,26 +59,28 @@ export function About() {
               <ArrowRight size={11} />
             </span>
           </a>
-          <div className="flex items-center gap-3 text-ink/65">
-            {['python', 'fastapi', 'langgraph', 'vllm', 'docker'].map((k) => (
-              <TechLogo key={k} id={k} size={16} />
-            ))}
-          </div>
         </Reveal>
+        <div className="mt-10 flex flex-wrap gap-2.5">
+          {FACTS.map(([e, t], i) => (
+            <motion.span
+              key={t}
+              initial={{ opacity: 0, y: 14, scale: 0.9 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 + i * 0.08, type: 'spring', stiffness: 260, damping: 20 }}
+              whileHover={{ y: -3, rotate: i % 2 ? 1.5 : -1.5 }}
+              className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-mist px-4 py-2 text-sm"
+            >
+              <span aria-hidden>{e}</span> {t}
+            </motion.span>
+          ))}
+        </div>
       </div>
     </section>
   )
 }
 
-/* ---------- Services with the tools behind each ---------- */
-const SERVICE_TECH = [
-  ['langchain', 'opensearch', 'huggingface', 'postgresql'],
-  ['langgraph', 'langchain', 'mcp', 'openai'],
-  ['python', 'openai', 'n8n', 'postgresql'],
-  ['langgraph', 'openai', 'fastapi', 'python'],
-  ['vllm', 'ollama', 'nvidia', 'docker'],
-  ['fastapi', 'docker', 'linux', 'raspberrypi'],
-]
+/* ---------- Services ---------- */
 export function Services() {
   return (
     <section id="services" className="mx-auto max-w-[1280px] px-3 md:px-6">
@@ -86,18 +95,11 @@ export function Services() {
         <div className="mt-12 divide-y divide-ink/10 border-y border-ink/10">
           {services.map((s, i) => (
             <Reveal key={s.title} delay={i * 0.04}>
-              <div className="group relative grid items-center gap-3 py-6 md:grid-cols-[64px_1fr_1.3fr_auto] md:gap-6 md:py-8">
+              <div className="group relative grid items-center gap-3 py-6 md:grid-cols-[64px_1fr_1.3fr] md:gap-6 md:py-8">
                 <span className="absolute inset-0 origin-bottom scale-y-0 rounded-2xl bg-white shadow-[0_10px_40px_-20px_rgba(47,107,255,0.5)] transition-transform duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-y-100" />
                 <span className="relative font-mono text-sm text-accent md:pl-4">0{i + 1}</span>
                 <h3 className="relative text-2xl font-semibold tracking-tight md:text-[1.7rem]">{s.title}</h3>
-                <p className="relative text-ink/60">{s.text}</p>
-                <div className="relative flex gap-2 md:pr-4">
-                  {SERVICE_TECH[i].map((k) => (
-                    <span key={k} title={TECH[k].name} className="transition duration-300 group-hover:-translate-y-0.5">
-                      <TechLogo id={k} size={20} />
-                    </span>
-                  ))}
-                </div>
+                <p className="relative text-ink/60 md:pr-4">{s.text}</p>
               </div>
             </Reveal>
           ))}
@@ -179,23 +181,6 @@ graph.add_conditional_edges("verify", grounded, {True: "answer", False: "retriev
 graph.add_edge("answer", END)
 
 agent = graph.compile(checkpointer=memory)`,
-  'rag.py': `# Hybrid retrieval with role-aware filters and reranking
-def hybrid_retrieve(state: AgentState) -> AgentState:
-    q = state["question"]
-    filters = {"allowed_roles": state["user"].roles}
-    dense = vector_index.search(embed(q), k=24, filters=filters)
-    sparse = keyword_index.search(q, k=24, filters=filters)
-    hits = reranker.rank(q, fuse(dense, sparse))[:5]
-    return {**state, "evidence": hits}`,
-  'api.py': `# FastAPI service in front of the agent, served on GPU via vLLM
-from fastapi import FastAPI, Depends
-
-app = FastAPI(title="enterprise-search")
-
-@app.post("/ask")
-async def ask(req: AskRequest, user=Depends(current_user)):
-    result = await agent.ainvoke({"question": req.q, "user": user})
-    return {"answer": result["answer"], "sources": result["evidence"]}`,
 }
 const KW = /\b(from|import|def|return|async|await|for|in|if|else|True|False|None|lambda|with|as)\b/
 function highlight(line: string) {
@@ -219,7 +204,7 @@ function highlight(line: string) {
 }
 
 export function CodeShowcase() {
-  const [tab, setTab] = useState('agent.py')
+  const tab = 'agent.py'
   const [copied, setCopied] = useState(false)
   const lines = FILES[tab].split('\n')
   return (
@@ -231,26 +216,18 @@ export function CodeShowcase() {
           <Reveal className="mt-5 max-w-md text-white/60">
             The pattern behind my enterprise search and document agents: route the question, retrieve with access control, verify grounding, then answer with citations, all behind a FastAPI service.
           </Reveal>
-          <Reveal className="mt-8 flex flex-wrap gap-2">
-            {['langgraph', 'langchain', 'opensearch', 'fastapi', 'vllm'].map((k) => (
-              <span key={k} className="flex items-center gap-2 rounded-full bg-white/[0.06] px-3 py-1.5 text-sm text-white/80">
-                <TechLogo id={k} size={15} /> {TECH[k].name}
-              </span>
-            ))}
-          </Reveal>
-          <p className="mt-6 font-mono text-[11px] text-white/60">Simplified examples. Production code is private.</p>
+          <p className="mt-6 font-mono text-[11px] text-white/60">Simplified example. Production code is private.</p>
         </div>
         <Reveal>
           <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0b1020] shadow-[0_40px_100px_-40px_rgba(47,107,255,0.6)]">
             <div className="flex items-center justify-between border-b border-white/10 pr-3">
-              <div className="flex">
-                {Object.keys(FILES).map((f) => (
-                  <button key={f} onClick={() => setTab(f)} className={`relative flex items-center gap-2 px-4 py-3 font-mono text-xs transition ${tab === f ? 'text-white' : 'text-white/60 hover:text-white/70'}`}>
-                    <TechLogo id="python" size={13} tile={false} />
-                    {f}
-                    {tab === f && <motion.span layoutId="code-tab" className="absolute inset-x-0 bottom-0 h-0.5 bg-accent" />}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2 px-4 py-3">
+                <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
+                <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
+                <span className="h-3 w-3 rounded-full bg-[#28c840]" />
+                <span className="ml-3 flex items-center gap-2 font-mono text-xs text-white/80">
+                  <TechLogo id="python" size={13} tile={false} /> {tab}
+                </span>
               </div>
               <button
                 onClick={() => {
@@ -284,7 +261,6 @@ export function CodeShowcase() {
 }
 
 /* ---------- Experience ---------- */
-const TAG_TECH: Record<string, string> = { LangGraph: 'langgraph', RAG: 'langchain', FastAPI: 'fastapi', vLLM: 'vllm', PostgreSQL: 'postgresql', Docker: 'docker', 'Next.js': 'nextjs', 'Raspberry Pi': 'raspberrypi', Python: 'python', TPU: 'tpu', 'Computer Vision': 'cv', 'Edge AI': 'raspberrypi' }
 export function Experience() {
   const [open, setOpen] = useState(0)
   return (
@@ -313,7 +289,7 @@ export function Experience() {
             <AnimatePresence initial={false}>
               {open === i && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }} className="overflow-hidden">
-                  <ul className="space-y-2.5 pb-6">
+                  <ul className="space-y-2.5 pb-8">
                     {e.points.map((p) => (
                       <li key={p} className="flex gap-3 text-ink/70">
                         <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
@@ -321,14 +297,6 @@ export function Experience() {
                       </li>
                     ))}
                   </ul>
-                  <div className="flex flex-wrap gap-2 pb-8">
-                    {e.tags.map((t) => (
-                      <span key={t} className="flex items-center gap-1.5 rounded-full border border-ink/10 px-3 py-1 text-xs">
-                        {TAG_TECH[t] && <TechLogo id={TAG_TECH[t]} size={14} tile={false} />}
-                        {t}
-                      </span>
-                    ))}
-                  </div>
                 </motion.div>
               )}
             </AnimatePresence>

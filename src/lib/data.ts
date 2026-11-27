@@ -47,7 +47,7 @@ export const experience = [
   {
     company: 'Dotsito Technologies',
     role: 'AI/ML Intern',
-    period: 'Oct 2024 — May 2025',
+    period: 'Oct 2024 — Apr 2025',
     place: 'Kangeyam, Tamil Nadu',
     current: false,
     points: [
