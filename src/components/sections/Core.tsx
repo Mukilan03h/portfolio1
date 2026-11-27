@@ -16,14 +16,7 @@ export function Label({ children, dark }: { children: React.ReactNode; dark?: bo
 
 /* ---------- About ---------- */
 const ABOUT =
-  "Hi, I'm Karmukilan. I teach machines to read messy PDFs, find the paragraph that actually answers the question, and admit when they don't know. I grew up in Hosur, studied AI in Pollachi, and my favourite moment at work is still the first time a new pipeline runs end to end without a single red line."
-
-const FACTS = [
-  ['📍', 'Hosur, Tamil Nadu'],
-  ['🎓', 'B.Tech AI & DS, class of 2025'],
-  ['💼', 'At CubeAI since May 2025'],
-  ['🤖', "Teaching LLMs to say \"I don't know\""],
-]
+  "I'm Karmukilan, an AI/ML developer from Hosur, Tamil Nadu. I finished my B.Tech in AI & Data Science in 2025 and went straight into building LLM products at CubeAI. Most of my days go into search, document processing and agents, and making them fast enough that people want to use them."
 
 export function About() {
   const ref = useRef<HTMLParagraphElement>(null)
@@ -60,21 +53,6 @@ export function About() {
             </span>
           </a>
         </Reveal>
-        <div className="mt-10 flex flex-wrap gap-2.5">
-          {FACTS.map(([e, t], i) => (
-            <motion.span
-              key={t}
-              initial={{ opacity: 0, y: 14, scale: 0.9 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 + i * 0.08, type: 'spring', stiffness: 260, damping: 20 }}
-              whileHover={{ y: -3, rotate: i % 2 ? 1.5 : -1.5 }}
-              className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-mist px-4 py-2 text-sm"
-            >
-              <span aria-hidden>{e}</span> {t}
-            </motion.span>
-          ))}
-        </div>
       </div>
     </section>
   )
