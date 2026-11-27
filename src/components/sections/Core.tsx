@@ -54,7 +54,7 @@ export function About() {
           </a>
           <div className="flex items-center gap-3 text-ink/65">
             {['python', 'fastapi', 'langgraph', 'vllm', 'docker'].map((k) => (
-              <TechLogo key={k} id={k} size={18} />
+              <TechLogo key={k} id={k} size={16} />
             ))}
           </div>
         </Reveal>
@@ -65,12 +65,12 @@ export function About() {
 
 /* ---------- Services with the tools behind each ---------- */
 const SERVICE_TECH = [
-  ['langchain', 'embeddings', 'opensearch', 'reranker'],
+  ['langchain', 'opensearch', 'huggingface', 'postgresql'],
   ['langgraph', 'langchain', 'mcp', 'openai'],
-  ['ocr', 'pymupdf', 'json', 'postgresql'],
-  ['voice', 'langgraph', 'rest', 'fastapi'],
-  ['vllm', 'ollama', 'nvidia', 'cuda'],
-  ['fastapi', 'docker', 'raspberrypi', 'tpu'],
+  ['python', 'openai', 'n8n', 'postgresql'],
+  ['langgraph', 'openai', 'fastapi', 'python'],
+  ['vllm', 'ollama', 'nvidia', 'docker'],
+  ['fastapi', 'docker', 'linux', 'raspberrypi'],
 ]
 export function Services() {
   return (
@@ -93,8 +93,8 @@ export function Services() {
                 <p className="relative text-ink/60">{s.text}</p>
                 <div className="relative flex gap-2 md:pr-4">
                   {SERVICE_TECH[i].map((k) => (
-                    <span key={k} title={TECH[k].name} className="grid h-10 w-10 place-items-center rounded-xl border border-ink/10 bg-white text-ink/70 transition group-hover:border-transparent">
-                      <TechLogo id={k} size={18} color />
+                    <span key={k} title={TECH[k].name} className="transition duration-300 group-hover:-translate-y-0.5">
+                      <TechLogo id={k} size={20} />
                     </span>
                   ))}
                 </div>
@@ -124,14 +124,14 @@ export function TechStack() {
         <div className="marquee gap-3 py-2" style={{ '--dur': '50s' } as React.CSSProperties}>
           {row.map((k, i) => (
             <span key={i} className="flex shrink-0 items-center gap-2.5 rounded-full border border-ink/10 bg-white px-4 py-2.5">
-              <TechLogo id={k} size={18} color />
+              <TechLogo id={k} size={20} tile={false} />
               <span className="text-sm font-medium">{TECH[k].name}</span>
             </span>
           ))}
         </div>
       </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {STACK.map((g, gi) => (
           <Reveal key={g.title} delay={(gi % 4) * 0.05}>
             <div className="h-full rounded-2xl border border-ink/10 p-5 transition hover:border-accent/40 hover:shadow-[0_20px_50px_-30px_rgba(47,107,255,0.6)]">
@@ -147,7 +147,7 @@ export function TechStack() {
                     className="group flex flex-col items-center gap-2 rounded-xl bg-mist px-1 py-3 text-center transition-colors hover:bg-white hover:shadow-md"
                   >
                     <span className="text-ink/60 transition group-hover:-translate-y-0.5 group-hover:scale-110">
-                      <TechLogo id={k} size={24} color />
+                      <TechLogo id={k} size={32} tile={false} />
                     </span>
                     <span className="line-clamp-1 text-[11px] text-ink/65">{TECH[k].name}</span>
                   </motion.div>
@@ -246,7 +246,7 @@ export function CodeShowcase() {
               <div className="flex">
                 {Object.keys(FILES).map((f) => (
                   <button key={f} onClick={() => setTab(f)} className={`relative flex items-center gap-2 px-4 py-3 font-mono text-xs transition ${tab === f ? 'text-white' : 'text-white/60 hover:text-white/70'}`}>
-                    <TechLogo id="python" size={12} color />
+                    <TechLogo id="python" size={13} tile={false} />
                     {f}
                     {tab === f && <motion.span layoutId="code-tab" className="absolute inset-x-0 bottom-0 h-0.5 bg-accent" />}
                   </button>
@@ -284,7 +284,7 @@ export function CodeShowcase() {
 }
 
 /* ---------- Experience ---------- */
-const TAG_TECH: Record<string, string> = { LangGraph: 'langgraph', RAG: 'embeddings', FastAPI: 'fastapi', vLLM: 'vllm', PostgreSQL: 'postgresql', Docker: 'docker', 'Next.js': 'nextjs', 'Raspberry Pi': 'raspberrypi', Python: 'python', TPU: 'tpu', 'Computer Vision': 'cv', 'Edge AI': 'tpu' }
+const TAG_TECH: Record<string, string> = { LangGraph: 'langgraph', RAG: 'langchain', FastAPI: 'fastapi', vLLM: 'vllm', PostgreSQL: 'postgresql', Docker: 'docker', 'Next.js': 'nextjs', 'Raspberry Pi': 'raspberrypi', Python: 'python', TPU: 'tpu', 'Computer Vision': 'cv', 'Edge AI': 'raspberrypi' }
 export function Experience() {
   const [open, setOpen] = useState(0)
   return (
@@ -324,7 +324,7 @@ export function Experience() {
                   <div className="flex flex-wrap gap-2 pb-8">
                     {e.tags.map((t) => (
                       <span key={t} className="flex items-center gap-1.5 rounded-full border border-ink/10 px-3 py-1 text-xs">
-                        {TAG_TECH[t] && <TechLogo id={TAG_TECH[t]} size={13} color />}
+                        {TAG_TECH[t] && <TechLogo id={TAG_TECH[t]} size={14} tile={false} />}
                         {t}
                       </span>
                     ))}

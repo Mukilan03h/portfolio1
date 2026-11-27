@@ -1,4 +1,6 @@
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { AnimatePresence } from 'motion/react'
+import { Splash } from './components/sections/Splash'
 import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -9,6 +11,12 @@ import { Contact, Education, Projects } from './components/sections/Work'
 gsap.registerPlugin(ScrollTrigger)
 
 export default function App() {
+  const [ready, setReady] = useState(false)
+  const done = useCallback(() => setReady(true), [])
+  useEffect(() => {
+    document.documentElement.style.overflow = ready ? '' : 'hidden'
+    if (ready) setTimeout(() => ScrollTrigger.refresh(), 400)
+  }, [ready])
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const lenis = new Lenis({ duration: 1.1, smoothWheel: true })
@@ -35,7 +43,9 @@ export default function App() {
 
   return (
     <>
-      <Nav />
+      <AnimatePresence>{!ready && <Splash onDone={done} />}</AnimatePresence>
+      {ready && <Nav />}
+      {ready && (
       <main>
         <Hero />
         <About />
@@ -47,6 +57,7 @@ export default function App() {
         <Education />
         <Contact />
       </main>
+      )}
     </>
   )
 }

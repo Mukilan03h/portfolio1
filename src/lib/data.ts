@@ -62,7 +62,7 @@ export const experience = [
 export const projects = [
   {
     id: '01',
-    flow: [['pymupdf','Connectors & parsing'],['embeddings','Chunk + embed'],['opensearch','Hybrid index'],['reranker','Rerank'],['langchain','Grounded answer'],['fastapi','API + access control']] as [string, string][],
+    flow: [['pdf','Connectors & parsing'],['embeddings','Chunk + embed'],['opensearch','Hybrid index'],['reranker','Rerank'],['langchain','Grounded answer'],['fastapi','API + access control']] as [string, string][],
     title: 'Enterprise Search & Knowledge Assistant',
     kicker: 'RAG · Semantic Search · Access Control',
     blurb:
@@ -73,7 +73,7 @@ export const projects = [
   },
   {
     id: '02',
-    flow: [['ocr','OCR'],['pymupdf','Parse'],['openai','LLM extraction'],['json','Schema validation'],['postgresql','Review history'],['fastapi','REST API']] as [string, string][],
+    flow: [['ocr','OCR'],['pdf','Parse'],['openai','LLM extraction'],['json','Schema validation'],['postgresql','Review history'],['fastapi','REST API']] as [string, string][],
     title: 'AI Document Review & Structured Extraction',
     kicker: 'OCR → LLM · Validation · HITL',
     blurb:
@@ -95,7 +95,7 @@ export const projects = [
   },
   {
     id: '04',
-    flow: [['rest','Weather APIs'],['pandas','Preprocess'],['numpy','Features'],['xgboost','Forecast'],['sklearn','Evaluate'],['python','Reports']] as [string, string][],
+    flow: [['rest','Weather APIs'],['pandas','Preprocess'],['numpy','Features'],['forecast','XGBoost forecast'],['sklearn','Evaluate'],['python','Reports']] as [string, string][],
     title: 'Renewable Energy Forecasting & Analytics',
     kicker: 'Forecasting · Data APIs · ML',
     blurb:

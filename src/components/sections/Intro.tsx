@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRight, Mail, Menu, X } from 'lucide-react'
 import { TechLogo } from '../bits/TechLogo'
+import { Github, Linkedin } from '../bits/brand'
 import { TECH } from '../../lib/tech'
 import { profile } from '../../lib/data'
 import { CountUp, SplitText } from '../bits'
@@ -104,11 +105,11 @@ function ExpCard() {
           <motion.span
             key={k}
             title={TECH[k].name}
-            animate={{ backgroundColor: on === i ? '#ffffff' : 'rgba(255,255,255,0.06)', scale: on === i ? 1.1 : 1 }}
+            animate={{ scale: on === i ? 1.12 : 1, boxShadow: on === i ? '0 0 0 2px #7ea6ff, 0 8px 24px -6px rgba(126,166,255,0.8)' : '0 0 0 0px rgba(0,0,0,0)' }}
             transition={{ duration: 0.35 }}
-            className="grid h-10 w-10 place-items-center rounded-full text-white/75"
+            className="rounded-[28%]"
           >
-            <TechLogo id={k} size={17} color={on === i} />
+            <TechLogo id={k} size={20} />
           </motion.span>
         ))}
       </div>
@@ -217,9 +218,31 @@ export function Hero() {
 
         {/* bottom row */}
         <div className="relative mt-auto grid gap-8 px-6 pb-8 md:grid-cols-[1fr_auto] md:items-end md:px-12 md:pb-10">
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.15 }} className="hidden max-w-[17rem] text-sm leading-relaxed text-white/60 md:block">
-            AI/ML Developer at CubeAI Solutions, based in {profile.location}, building RAG and multi-agent systems that ship.
-          </motion.p>
+          <div className="hidden items-center gap-2 md:flex">
+            {[
+              [Linkedin, profile.linkedin, 'LinkedIn'],
+              [Github, profile.github, 'GitHub'],
+              [Mail, `mailto:${profile.email}`, 'Email'],
+            ].map(([Icon, href, label], i) => {
+              const Ico = Icon as typeof Mail
+              return (
+                <motion.a
+                  key={label as string}
+                  href={href as string}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label as string}
+                  initial={{ opacity: 0, y: 16, scale: 0.6 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ delay: 1.15 + i * 0.08, type: 'spring', stiffness: 300, damping: 18 }}
+                  whileHover={{ y: -4, scale: 1.08 }}
+                  className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/80 transition-colors hover:border-accent-light hover:bg-accent hover:text-white"
+                >
+                  <Ico size={17} />
+                </motion.a>
+              )
+            })}
+          </div>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.25 }} className="grid grid-cols-3 gap-4 md:gap-10">
             {STATS.map((s) => (
               <div key={s.l} className="border-b border-white/20 pb-2 md:w-36">

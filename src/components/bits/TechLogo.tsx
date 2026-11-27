@@ -1,47 +1,20 @@
 import { TECH } from '../../lib/tech'
 
-const lum = (r: number, g: number, b: number) => {
-  const f = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
-}
-const light = (hex: string) => lum(...rgb(hex)) > 0.4
-const rgb = (hex: string): [number, number, number] => {
-  const n = parseInt(hex.slice(1), 16)
-  return [n >> 16, (n >> 8) & 255, n & 255]
-}
-/* darken a brand colour until white letters on it reach 4.5:1 */
-const tileBg = (hex: string) => {
-  if (light(hex)) return hex
-  let [r, g, b] = rgb(hex)
-  while (1.05 / (lum(r, g, b) + 0.05) < 4.5) [r, g, b] = [r * 0.9, g * 0.9, b * 0.9].map(Math.round) as [number, number, number]
-  return `rgb(${r},${g},${b})`
-}
-
-/* A tech logo: brand SVG when available, else a lettered tile. `color` paints it in brand colour. */
-export function TechLogo({ id, size = 20, color = false, className = '' }: { id: string; size?: number; color?: boolean; className?: string }) {
+/* Official full-colour logo (or a line icon for concepts), sitting on a white tile so
+ * dark logos stay visible on dark sections. `bare` drops the tile. */
+export function TechLogo({ id, size = 20, tile = true, className = '' }: { id: string; size?: number; tile?: boolean; className?: string }) {
   const t = TECH[id]
   if (!t) return null
-  if (t.path)
-    return (
-      <svg viewBox="0 0 24 24" width={size} height={size} fill={color ? t.hex : 'currentColor'} className={className} role="img" aria-label={t.name}>
-        <path d={t.path} />
-      </svg>
-    )
+  const inner = t.logo ? (
+    <img src={t.logo} alt={t.name} width={size} height={size} loading="lazy" decoding="async" draggable={false} style={{ width: size, height: size, objectFit: 'contain' }} />
+  ) : t.icon ? (
+    <t.icon size={size} strokeWidth={1.7} className="text-ink/75" aria-label={t.name} />
+  ) : null
+  if (!tile) return <span className={`inline-grid place-items-center ${className}`}>{inner}</span>
+  const pad = Math.round(size * 0.45)
   return (
-    <span
-      role="img"
-      aria-label={t.name}
-      className={`inline-grid place-items-center rounded-[5px] font-mono font-bold leading-none ${className}`}
-      style={{
-        width: size,
-        height: size,
-        fontSize: size * (t.mono!.length > 2 ? 0.3 : 0.42),
-        background: color ? tileBg(t.hex) : 'transparent',
-        color: color ? (light(t.hex) ? '#0d0d0d' : '#fff') : 'currentColor',
-        border: color ? 'none' : '1.5px solid currentColor',
-      }}
-    >
-      {t.mono}
+    <span className={`inline-grid shrink-0 place-items-center rounded-[28%] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.06),0_0_0_1px_rgba(0,0,0,0.05)] ${className}`} style={{ width: size + pad * 2, height: size + pad * 2 }}>
+      {inner}
     </span>
   )
 }

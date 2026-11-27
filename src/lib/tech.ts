@@ -1,67 +1,58 @@
-/* Tech logo registry: only technologies listed on the resume.
- * Real brand logos from simple-icons; lettered tiles where no logo exists. */
-import {
-  siDocker, siFastapi, siGit, siGithub, siHuggingface, siLangchain, siLanggraph, siLinux, siModelcontextprotocol, siN8n,
-  siNextdotjs, siNumpy, siNvidia, siOllama, siOpensearch, siPandas, siPostgresql, siPython, siRaspberrypi, siReact,
-  siScikitlearn, siVllm, type SimpleIcon,
-} from 'simple-icons'
+/* Tech registry.
+ * Products use their official full-colour logos (public/logos: Devicon + Lobe Icons, MIT; OpenSearch from simple-icons, CC0).
+ * Concepts without a logo (OCR, reranking…) use a line icon so nothing pretends to be a brand. */
+import { Binary, Braces, Cpu, FileText, ListOrdered, Mic, Plug, ScanEye, ScanText, TrendingUp, type LucideIcon } from 'lucide-react'
 
-export type Tech = { name: string; path?: string; hex: string; mono?: string }
+export type Tech = { name: string; logo?: string; icon?: LucideIcon }
 
-const fromIcon = (i: SimpleIcon, name = i.title): Tech => ({ name, path: i.path, hex: '#' + i.hex })
-const mono = (name: string, mono: string, hex: string): Tech => ({ name, mono, hex })
+const L = (name: string, file: string): Tech => ({ name, logo: `/logos/${file}.svg` })
+const I = (name: string, icon: LucideIcon): Tech => ({ name, icon })
 
 export const TECH: Record<string, Tech> = {
-  python: fromIcon(siPython),
-  fastapi: fromIcon(siFastapi),
-  langchain: fromIcon(siLangchain),
-  langgraph: fromIcon(siLanggraph),
-  mcp: fromIcon(siModelcontextprotocol, 'MCP'),
-  vllm: fromIcon(siVllm, 'vLLM'),
-  ollama: fromIcon(siOllama),
-  nvidia: fromIcon(siNvidia, 'NVIDIA NIM'),
-  huggingface: fromIcon(siHuggingface, 'Hugging Face'),
-  opensearch: fromIcon(siOpensearch, 'OpenSearch'),
-  postgresql: fromIcon(siPostgresql, 'PostgreSQL'),
-  docker: fromIcon(siDocker),
-  linux: fromIcon(siLinux),
-  git: fromIcon(siGit),
-  github: fromIcon(siGithub, 'GitHub'),
-  n8n: fromIcon(siN8n),
-  react: fromIcon(siReact),
-  nextjs: fromIcon(siNextdotjs, 'Next.js'),
-  pandas: fromIcon(siPandas),
-  numpy: fromIcon(siNumpy),
-  sklearn: fromIcon(siScikitlearn, 'scikit-learn'),
-  raspberrypi: fromIcon(siRaspberrypi, 'Raspberry Pi'),
-  aws: mono('AWS EC2 / S3', 'AWS', '#ff9900'),
-  xgboost: mono('XGBoost', 'XG', '#1a8fd6'),
-  openai: mono('OpenAI-compatible APIs', 'API', '#10a37f'),
-  cuda: mono('CUDA', 'CU', '#76b900'),
-  ocr: mono('OCR', 'OCR', '#6366f1'),
-  pymupdf: mono('PyMuPDF', 'PDF', '#e5252a'),
-  embeddings: mono('Embeddings', 'EMB', '#2f6bff'),
-  vectordb: mono('Vector DB', 'VEC', '#0f766e'),
-  reranker: mono('Reranking', 'RR', '#7c3aed'),
-  tpu: mono('TPU inference', 'TPU', '#34a853'),
-  openui: mono('OpenUI', 'UI', '#111111'),
-  json: mono('JSON Schema', '{ }', '#555555'),
-  sql: mono('SQL', 'SQL', '#336791'),
-  rest: mono('REST APIs', 'API', '#2f6bff'),
-  cicd: mono('CI/CD', 'CI', '#2088ff'),
-  voice: mono('Voice agents', 'STT', '#0ea5e9'),
-  cv: mono('Computer vision', 'CV', '#e11d48'),
+  python: L('Python', 'python'),
+  fastapi: L('FastAPI', 'fastapi'),
+  langchain: L('LangChain', 'langchain'),
+  langgraph: L('LangGraph', 'langgraph'),
+  mcp: L('MCP', 'mcp'),
+  openai: L('OpenAI APIs', 'openai'),
+  vllm: L('vLLM', 'vllm'),
+  ollama: L('Ollama', 'ollama'),
+  nvidia: L('NVIDIA NIM', 'nvidia'),
+  huggingface: L('Hugging Face', 'huggingface'),
+  opensearch: L('OpenSearch', 'opensearch'),
+  postgresql: L('PostgreSQL', 'postgresql'),
+  docker: L('Docker', 'docker'),
+  linux: L('Linux', 'linux'),
+  git: L('Git', 'git'),
+  github: L('GitHub', 'github'),
+  aws: L('AWS', 'aws'),
+  n8n: L('n8n', 'n8n'),
+  react: L('React', 'react'),
+  nextjs: L('Next.js', 'nextjs'),
+  pandas: L('pandas', 'pandas'),
+  numpy: L('NumPy', 'numpy'),
+  sklearn: L('scikit-learn', 'scikitlearn'),
+  raspberrypi: L('Raspberry Pi', 'raspberrypi'),
+  // concepts (no brand logo)
+  ocr: I('OCR', ScanText),
+  pdf: I('PDF parsing', FileText),
+  embeddings: I('Embeddings', Binary),
+  reranker: I('Reranking', ListOrdered),
+  json: I('JSON schema', Braces),
+  rest: I('REST APIs', Plug),
+  voice: I('Voice', Mic),
+  cv: I('Computer vision', ScanEye),
+  tpu: I('TPU inference', Cpu),
+  forecast: I('Forecasting', TrendingUp),
 }
 
 export const STACK: { title: string; keys: string[] }[] = [
-  { title: 'Agents & LLMs', keys: ['langgraph', 'langchain', 'mcp', 'openai', 'huggingface'] },
-  { title: 'RAG & Search', keys: ['embeddings', 'vectordb', 'opensearch', 'reranker', 'postgresql'] },
-  { title: 'Model Serving', keys: ['vllm', 'ollama', 'nvidia', 'cuda', 'huggingface'] },
-  { title: 'Document AI', keys: ['ocr', 'pymupdf', 'json', 'n8n', 'python'] },
-  { title: 'Backend & APIs', keys: ['python', 'fastapi', 'rest', 'sql', 'postgresql'] },
-  { title: 'ML & Edge AI', keys: ['sklearn', 'xgboost', 'pandas', 'numpy', 'raspberrypi', 'tpu'] },
-  { title: 'Cloud & DevOps', keys: ['docker', 'linux', 'aws', 'git', 'github', 'cicd'] },
-  { title: 'Frontend', keys: ['react', 'nextjs', 'openui'] },
+  { title: 'Agents & LLMs', keys: ['langgraph', 'langchain', 'mcp', 'openai', 'huggingface', 'python'] },
+  { title: 'Model Serving', keys: ['vllm', 'ollama', 'nvidia', 'huggingface', 'docker', 'linux'] },
+  { title: 'RAG & Data', keys: ['opensearch', 'postgresql', 'langchain', 'pandas', 'numpy', 'n8n'] },
+  { title: 'Backend & APIs', keys: ['python', 'fastapi', 'postgresql', 'docker', 'git', 'github'] },
+  { title: 'ML & Edge AI', keys: ['sklearn', 'pandas', 'numpy', 'raspberrypi', 'python', 'huggingface'] },
+  { title: 'Cloud & Frontend', keys: ['aws', 'docker', 'linux', 'react', 'nextjs', 'github'] },
 ]
 
-export const MARQUEE = ['python', 'fastapi', 'langgraph', 'langchain', 'vllm', 'ollama', 'nvidia', 'huggingface', 'opensearch', 'postgresql', 'docker', 'linux', 'n8n', 'mcp', 'react', 'nextjs', 'sklearn', 'pandas', 'numpy', 'raspberrypi', 'git', 'github']
+export const MARQUEE = ['python', 'fastapi', 'langgraph', 'langchain', 'mcp', 'openai', 'vllm', 'ollama', 'nvidia', 'huggingface', 'opensearch', 'postgresql', 'docker', 'linux', 'aws', 'n8n', 'react', 'nextjs', 'sklearn', 'pandas', 'numpy', 'raspberrypi', 'git', 'github']

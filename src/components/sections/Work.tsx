@@ -28,16 +28,18 @@ function Flow({ flow, accent }: { flow: [string, string][]; accent: string }) {
         return (
           <div key={i} className="relative flex flex-col items-center text-center">
             {i % 3 !== 2 && i < flow.length - 1 && (
-              <span className="absolute left-[calc(50%+26px)] right-[calc(-50%+26px)] top-[22px] h-px bg-white/15">
+              <span className="absolute left-[calc(50%+24px)] right-[calc(-50%+24px)] top-[19px] h-px bg-white/15">
                 <span className="absolute inset-y-0 left-0 bg-accent-light transition-all duration-700" style={{ width: done || on ? '100%' : '0%' }} />
               </span>
             )}
-            <span
-              className="relative grid h-11 w-11 place-items-center rounded-xl border transition-all duration-500"
-              style={{ borderColor: on ? accent : 'rgba(255,255,255,0.12)', background: on ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)', boxShadow: on ? `0 0 24px -2px ${accent}` : 'none', color: 'rgba(255,255,255,0.85)' }}
+            <motion.span
+              animate={{ scale: on ? 1.12 : 1, opacity: on || done ? 1 : 0.7 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              className="relative rounded-[28%]"
+              style={{ boxShadow: on ? `0 0 0 2px ${accent}, 0 0 28px -2px ${accent}` : 'none' }}
             >
-              <TechLogo id={k} size={20} color={on} />
-            </span>
+              <TechLogo id={k} size={20} />
+            </motion.span>
             <span className={`mt-2 text-[11px] leading-tight transition ${on ? 'text-white' : 'text-white/60'}`}>{label}</span>
           </div>
         )
