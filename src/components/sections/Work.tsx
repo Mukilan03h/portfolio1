@@ -75,7 +75,7 @@ function ProjectCard({ p, i, wide }: { p: (typeof projects)[number]; i: number; 
 
 export function Projects() {
   return (
-    <section id="projects" className="mx-auto max-w-[1280px] px-5 py-24 md:px-12 md:py-32">
+    <section id="projects" className="mx-auto max-w-[1280px] px-5 pt-16 md:px-12 md:pt-24">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <Label>Projects</Label>
@@ -83,7 +83,7 @@ export function Projects() {
         </div>
         <Reveal className="max-w-sm text-ink/60">The code is private, so each card shows the pipeline and the tools behind it.</Reveal>
       </div>
-      <div className="mt-12 grid gap-x-6 gap-y-14 md:grid-cols-2">
+      <div className="mt-10 grid gap-x-6 gap-y-12 md:grid-cols-2">
         {projects.map((p, i) => (
           <ProjectCard key={p.id} p={p} i={i} wide={projects.length % 2 === 1 && i === projects.length - 1} />
         ))}
@@ -111,9 +111,9 @@ export function Contact() {
     { I: Download, l: 'Resume', v: 'PDF, 2 pages', h: profile.resume },
   ]
   return (
-    <section id="contact" className="mx-auto max-w-[1280px] px-3 pb-3 md:px-6 md:pb-6">
+    <section id="contact" className="mx-auto mt-16 max-w-[1280px] px-3 pb-3 md:mt-24 md:px-6 md:pb-6">
       <div className="dots overflow-hidden rounded-[28px] bg-ink text-white">
-        <div className="px-6 pb-12 pt-20 md:px-12 md:pt-28">
+        <div className="px-6 pb-10 pt-14 md:px-12 md:pt-20">
           <Label dark>Contact</Label>
           <MaskText text="Let's work *together.*" accentClass="text-accent-light" className="mt-4 max-w-4xl text-5xl font-semibold leading-[1.02] tracking-tight md:text-8xl" />
           <Reveal delay={0.2} className="mt-6 max-w-lg text-white/60">
@@ -130,7 +130,7 @@ export function Contact() {
               {copied ? <Check size={17} className="text-accent-light" /> : <Copy size={17} />}
             </button>
           </Reveal>
-          <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {links.map(({ I, l, v, h }, i) => (
               <Reveal key={l} delay={0.08 * i}>
                 <a

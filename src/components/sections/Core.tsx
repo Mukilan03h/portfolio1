@@ -30,8 +30,8 @@ export function About() {
     return () => ctx.revert()
   }, [])
   return (
-    <section id="about" className="mx-auto max-w-[1280px] px-5 py-24 md:px-12 md:py-32">
-      <div className="grid gap-12 md:grid-cols-[1.15fr_1fr] md:gap-16">
+    <section id="about" className="mx-auto max-w-[1280px] px-5 pt-16 md:px-12 md:pt-24">
+      <div className="grid gap-8 md:grid-cols-[1.15fr_1fr] md:gap-16">
         <div>
           <div className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
@@ -60,7 +60,7 @@ export function About() {
         </div>
       </div>
 
-      <div className="mt-20 grid gap-px overflow-hidden rounded-[24px] border border-ink/10 bg-ink/10 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-12 grid gap-px overflow-hidden rounded-[24px] md:mt-16 border border-ink/10 bg-ink/10 sm:grid-cols-2 lg:grid-cols-3">
         {focus.map((f, i) => (
           <motion.div
             key={f.title}
@@ -84,15 +84,13 @@ export function About() {
 /* ---------- Tech stack: one row per group, each tool once ---------- */
 export function TechStack() {
   return (
-    <section id="stack" className="mx-auto max-w-[1280px] px-3 md:px-6">
-      <div className="grid gap-10 rounded-[28px] bg-mist px-5 py-16 md:px-12 md:py-20 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
-        <div className="lg:sticky lg:top-28 lg:self-start">
-          <Label>Tech stack</Label>
-          <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl" text="Tools I ship with" />
-        </div>
-        <div className="divide-y divide-ink/10 border-y border-ink/10">
+    <section id="stack" className="mx-auto mt-16 max-w-[1280px] px-3 md:mt-24 md:px-6">
+      <div className="rounded-[28px] bg-mist px-5 py-12 md:px-12 md:py-16">
+        <Label>Tech stack</Label>
+        <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl" text="Tools I ship with" />
+        <div className="mt-8 grid border-t border-ink/10 lg:grid-cols-2 lg:gap-x-12 [&>*]:border-b [&>*]:border-ink/10">
           {STACK.map((g, gi) => (
-            <div key={g.title} className="grid gap-4 py-6 sm:grid-cols-[170px_1fr] sm:items-center">
+            <div key={g.title} className="grid gap-3 py-5 sm:grid-cols-[150px_1fr] sm:items-center">
               <Reveal delay={gi * 0.03} y={16}>
                 <h3 className="font-semibold">{g.title}</h3>
               </Reveal>
@@ -125,14 +123,14 @@ export function Experience() {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 60%'] })
   return (
-    <section id="experience" className="mx-auto max-w-[1280px] px-5 py-24 md:px-12 md:py-32">
+    <section id="experience" className="mx-auto max-w-[1280px] px-5 pt-16 md:px-12 md:pt-24">
       <Label>Experience</Label>
       <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl" text="Where I've worked" />
-      <div ref={ref} className="relative mt-14">
+      <div ref={ref} className="relative mt-10">
         <div className="absolute bottom-0 left-[7px] top-2 w-px bg-ink/10 md:left-[203px]" />
         <motion.div style={{ scaleY: scrollYProgress }} className="absolute bottom-0 left-[7px] top-2 w-px origin-top bg-accent md:left-[203px]" />
         {experience.map((e) => (
-          <div key={e.company} className="relative grid gap-3 pb-14 pl-8 md:grid-cols-[180px_1fr] md:gap-12 md:pl-0">
+          <div key={e.company} className="relative grid gap-3 pb-10 pl-8 md:grid-cols-[180px_1fr] md:gap-12 md:pl-0">
             <span className="absolute left-0 top-1.5 grid h-[15px] w-[15px] place-items-center rounded-full border border-accent bg-white md:left-[196px]">
               <span className={`h-[7px] w-[7px] rounded-full bg-accent ${e.current ? 'animate-pulse' : ''}`} />
             </span>
