@@ -30,7 +30,7 @@ export function About() {
     return () => ctx.revert()
   }, [])
   return (
-    <section id="about" className="mx-auto max-w-[1280px] px-5 pt-16 md:px-12 md:pt-24">
+    <section id="about" className="mx-auto max-w-[1280px] min-[1600px]:max-w-[1520px] px-5 pt-16 md:px-12 md:pt-24">
       <div className="grid gap-8 md:grid-cols-[1.15fr_1fr] md:gap-16">
         <div>
           <div className="flex items-center gap-2">
@@ -40,7 +40,7 @@ export function About() {
             </span>
             <Label>About me</Label>
           </div>
-          <MaskText as="h2" text="Engineering intelligence. Beyond the *chatbot.*" className="mt-5 text-5xl font-semibold leading-[1.02] tracking-tight md:text-[4.5rem]" />
+          <MaskText as="h2" text="Engineering intelligence. Beyond the *chatbot.*" className="mt-5 text-5xl font-semibold leading-[1.02] tracking-tight md:text-[4.5rem] min-[1600px]:text-[5.5rem]" />
         </div>
         <div className="flex flex-col justify-end">
           <p ref={ref} className="text-xl font-medium leading-snug tracking-tight md:text-2xl">
@@ -84,7 +84,7 @@ export function About() {
 /* ---------- Tech stack: one row per group, each tool once ---------- */
 export function TechStack() {
   return (
-    <section id="stack" className="mx-auto mt-16 max-w-[1280px] px-3 md:mt-24 md:px-6">
+    <section id="stack" className="mx-auto mt-16 max-w-[1280px] min-[1600px]:max-w-[1520px] px-3 md:mt-24 md:px-6">
       <div className="rounded-[28px] bg-mist px-5 py-12 md:px-12 md:py-16">
         <Label>Tech stack</Label>
         <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl" text="Tools I ship with" />
@@ -123,7 +123,7 @@ export function Experience() {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 75%', 'end 60%'] })
   return (
-    <section id="experience" className="mx-auto max-w-[1280px] px-5 pt-16 md:px-12 md:pt-24">
+    <section id="experience" className="mx-auto max-w-[1280px] min-[1600px]:max-w-[1520px] px-5 pt-16 md:px-12 md:pt-24">
       <Label>Experience</Label>
       <MaskText className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl" text="Where I've worked" />
       <div ref={ref} className="relative mt-10">

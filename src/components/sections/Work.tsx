@@ -75,7 +75,7 @@ function ProjectCard({ p, i, wide }: { p: (typeof projects)[number]; i: number; 
 
 export function Projects() {
   return (
-    <section id="projects" className="mx-auto max-w-[1280px] px-5 pt-16 md:px-12 md:pt-24">
+    <section id="projects" className="mx-auto max-w-[1280px] min-[1600px]:max-w-[1520px] px-5 pt-16 md:px-12 md:pt-24">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
         <div>
           <Label>Projects</Label>
@@ -111,7 +111,7 @@ export function Contact() {
     { I: Download, l: 'Resume', v: 'PDF, 2 pages', h: profile.resume },
   ]
   return (
-    <section id="contact" className="mx-auto mt-16 max-w-[1280px] px-3 pb-3 md:mt-24 md:px-6 md:pb-6">
+    <section id="contact" className="mx-auto mt-16 max-w-[1280px] min-[1600px]:max-w-[1520px] px-3 pb-3 md:mt-24 md:px-6 md:pb-6">
       <div className="dots overflow-hidden rounded-[28px] bg-ink text-white">
         <div className="px-6 pb-10 pt-14 md:px-12 md:pt-20">
           <Label dark>Contact</Label>

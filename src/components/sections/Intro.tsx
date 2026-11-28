@@ -36,7 +36,7 @@ export function Nav() {
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl"
       >
-        <nav className="mx-auto flex max-w-[1280px] items-center justify-between px-4 py-4 md:px-6">
+        <nav className="mx-auto flex max-w-[1280px] min-[1600px]:max-w-[1520px] items-center justify-between px-4 py-4 md:px-6">
           <a href="#top" aria-label="Home" className="grid h-10 w-10 place-items-center rounded-full bg-ink font-semibold text-accent-light">
             K
           </a>
@@ -109,7 +109,7 @@ export function Hero() {
   const textO = useTransform(scrollY, [0, 450], [1, 0])
 
   return (
-    <section id="top" className="mx-auto max-w-[1280px] px-3 md:px-6">
+    <section id="top" className="mx-auto max-w-[1280px] min-[1600px]:max-w-[1520px] px-3 md:px-6">
       <motion.div
         style={{ scale }}
         initial={{ opacity: 0, y: 30 }}
@@ -120,7 +120,7 @@ export function Hero() {
           mx.set(((e.clientX - r.left) / r.width) * 2 - 1)
           my.set(((e.clientY - r.top) / r.height) * 2 - 1)
         }}
-        className="dots relative isolate flex min-h-[760px] flex-col overflow-hidden rounded-[28px] bg-ink text-white md:h-[min(780px,calc(100svh-96px))] md:min-h-[620px]"
+        className="dots relative isolate flex min-h-[760px] flex-col overflow-hidden rounded-[28px] bg-ink text-white md:h-[min(780px,calc(100svh-96px))] min-[1600px]:h-[min(800px,calc(100svh-96px))] md:min-h-[620px]"
       >
         <motion.div className="pointer-events-none absolute inset-0 -z-10" style={{ background: glow }} />
 
@@ -145,7 +145,7 @@ export function Hero() {
           <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35 }} className="text-lg text-accent-light">
             Hey <span className="inline-block origin-[70%_70%] animate-[wave_2.4s_ease-in-out_1s_infinite]">👋</span> I&apos;m Karmukilan
           </motion.p>
-          <h1 className="mt-3 text-[clamp(2.9rem,7vw,6rem)] font-semibold leading-[0.98] tracking-tight" style={{ perspective: 600 }}>
+          <h1 className="mt-3 text-[clamp(2.9rem,7vw,6rem)] min-[1600px]:text-[8.25rem] font-semibold leading-[0.98] tracking-tight" style={{ perspective: 600 }}>
             <span className="block">
               <SplitText text="AI/ML" delay={0.45} />
             </span>
@@ -153,6 +153,9 @@ export function Hero() {
               <SplitText text="Developer" delay={0.6} />
             </span>
           </h1>
+          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="mt-5 max-w-md text-base leading-relaxed text-white/65 md:text-lg min-[1600px]:max-w-lg min-[1600px]:text-xl">
+            I design and ship LLM-powered systems: agents, retrieval and document AI that hold up in production.
+          </motion.p>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} className="mt-8 flex items-center gap-4">
             <a href="#contact" className="group inline-flex items-center gap-1.5 rounded-full bg-accent px-6 py-2.5 text-sm font-medium text-white transition hover:bg-white">
               Hire Me <ArrowUpRight size={16} className="transition group-hover:rotate-45" />
