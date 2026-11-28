@@ -165,13 +165,14 @@ export function Contact() {
 function Footer() {
   const ref = useRef<HTMLDivElement>(null)
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
-  const x = useTransform(scrollYProgress, [0, 1], ['18%', '0%'])
+  const y = useTransform(scrollYProgress, [0, 1], ['45%', '0%'])
+  const opacity = useTransform(scrollYProgress, [0, 1], [0, 1])
   const [year, setYear] = useState(2026)
   useEffect(() => setYear(new Date().getFullYear()), [])
   return (
     <footer ref={ref} className="border-t border-white/10">
       <div className="overflow-hidden px-6 pt-8 md:px-12">
-        <motion.div style={{ x }} className="select-none whitespace-nowrap text-[17vw] font-semibold leading-[0.85] tracking-tighter text-white/[0.07] md:text-[12.5rem]" aria-hidden>
+        <motion.div style={{ y, opacity }} className="select-none whitespace-nowrap text-[clamp(2.5rem,13vw,12.5rem)] font-semibold leading-[0.85] tracking-tighter text-white/[0.07]" aria-hidden>
           Karmukilan D K
         </motion.div>
       </div>
