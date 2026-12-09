@@ -66,7 +66,7 @@ export function About() {
             key={f.title}
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-10% 0px' }}
+            viewport={{ once: false, margin: '-10% 0px' }}
             transition={{ delay: (i % 3) * 0.08, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="group relative bg-white p-7 md:p-8"
           >
@@ -100,7 +100,7 @@ export function TechStack() {
                     key={k}
                     initial={{ opacity: 0, scale: 0.7, y: 10 }}
                     whileInView={{ opacity: 1, scale: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-8% 0px' }}
+                    viewport={{ once: false, margin: '-8% 0px' }}
                     transition={{ delay: 0.1 + ki * 0.06, type: 'spring', stiffness: 280, damping: 20 }}
                     whileHover={{ y: -3 }}
                     className="flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 shadow-[0_1px_2px_rgba(0,0,0,0.05)] ring-1 ring-ink/5 transition-shadow hover:shadow-md"

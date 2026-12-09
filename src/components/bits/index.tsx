@@ -27,7 +27,7 @@ export function SplitText({ text, className, charClassName, delay = 0, stagger =
 /* ---------- BlurText: per-word reveal on scroll ---------- */
 export function BlurText({ text, className, as: Tag = 'h2' }: { text: string; className?: string; as?: 'h2' | 'h3' | 'p' }) {
   const ref = useRef<HTMLElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-10% 0px' })
+  const inView = useInView(ref, { margin: '-10% 0px' })
   const words = text.split(' ')
   return (
     <Tag ref={ref as never} className={className}>
@@ -36,7 +36,7 @@ export function BlurText({ text, className, as: Tag = 'h2' }: { text: string; cl
           key={i}
           className="inline-block mr-[0.25em]"
           initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
-          animate={inView ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
+          animate={inView ? { opacity: 1, y: 0, filter: 'blur(0px)' } : { opacity: 0, y: 30, filter: 'blur(10px)' }}
           transition={{ delay: i * 0.06, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
         >
           {w}
@@ -165,7 +165,7 @@ export function Reveal({ children, delay = 0, className, y = 40 }: { children: R
       className={className}
       initial={{ opacity: 0, y: y * 1.4, filter: 'blur(8px)' }}
       whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, margin: '-6% 0px' }}
+      viewport={{ once: false, margin: '-6% 0px' }}
       transition={{ delay, duration: 1, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
@@ -204,7 +204,7 @@ export function Marquee({ items, reverse, duration = 40 }: { items: string[]; re
 /* ---------- MaskText: words slide up from behind a mask. Wrap accent words in *stars*. ---------- */
 export function MaskText({ text, className, as: Tag = 'h2', delay = 0, accentClass = 'text-accent' }: { text: string; className?: string; as?: 'h1' | 'h2' | 'h3' | 'p'; delay?: number; accentClass?: string }) {
   const ref = useRef<HTMLElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-12% 0px' })
+  const inView = useInView(ref, { margin: '-12% 0px' })
   const words = text.split(' ')
   return (
     <Tag ref={ref as never} className={className}>
@@ -217,7 +217,7 @@ export function MaskText({ text, className, as: Tag = 'h2', delay = 0, accentCla
             <motion.span
               className={clsx('inline-block', accent && accentClass)}
               initial={{ y: '105%' }}
-              animate={inView ? { y: '0%' } : {}}
+              animate={inView ? { y: '0%' } : { y: '105%' }}
               transition={{ delay: delay + i * 0.05, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             >
               {clean}

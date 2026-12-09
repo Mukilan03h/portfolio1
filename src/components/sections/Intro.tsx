@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRight, Mail, Menu, X } from 'lucide-react'
 import { Github, Linkedin } from '../bits/brand'
 import { profile } from '../../lib/data'
@@ -17,9 +17,6 @@ const LINKS = [
 export function Nav() {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('#top')
-  const [hidden, setHidden] = useState(false)
-  const { scrollY } = useScroll()
-  useMotionValueEvent(scrollY, 'change', (y) => setHidden(y > 160 && y > (scrollY.getPrevious() ?? 0)))
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && setActive('#' + e.target.id)), { rootMargin: '-45% 0px -50% 0px' })
     LINKS.forEach(([, h]) => {
@@ -32,7 +29,7 @@ export function Nav() {
     <>
       <motion.header
         initial={{ y: -40, opacity: 0 }}
-        animate={{ y: hidden ? -90 : 0, opacity: 1 }}
+        animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl"
       >
@@ -138,6 +135,7 @@ export function Hero() {
           />
         </motion.div>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[38%] bg-gradient-to-t from-ink via-ink/70 to-transparent" />
+
 
 
         {/* copy */}

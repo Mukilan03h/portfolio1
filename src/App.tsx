@@ -7,11 +7,14 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Hero, Nav } from './components/sections/Intro'
 import { About, Experience, TechStack } from './components/sections/Core'
 import { Contact, Projects } from './components/sections/Work'
+import { Companion } from './components/robot/Companion'
+import { hasWebGL } from './lib/robot'
 
 gsap.registerPlugin(ScrollTrigger)
 
 export default function App() {
   const [ready, setReady] = useState(false)
+  const [robot] = useState(hasWebGL)
   const done = useCallback(() => setReady(true), [])
   useEffect(() => {
     document.documentElement.style.overflow = ready ? '' : 'hidden'
@@ -43,7 +46,7 @@ export default function App() {
 
   return (
     <>
-      <AnimatePresence>{!ready && <Splash onDone={done} />}</AnimatePresence>
+      <AnimatePresence>{!ready && <Splash onDone={done} robot={robot} />}</AnimatePresence>
       {ready && <Nav />}
       {ready && (
       <main>
@@ -55,6 +58,7 @@ export default function App() {
         <Contact />
       </main>
       )}
+      {robot && <Companion loading={!ready} />}
     </>
   )
 }

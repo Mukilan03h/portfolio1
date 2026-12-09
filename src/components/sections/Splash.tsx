@@ -4,7 +4,7 @@ import { motion } from 'motion/react'
 /* Splash: initial + name reveal with a counter, then a two-layer curtain lifts away. */
 const NAME = 'Karmukilan D K'
 
-export function Splash({ onDone }: { onDone: () => void }) {
+export function Splash({ onDone, robot }: { onDone: () => void; robot?: boolean }) {
   const [n, setN] = useState(0)
   useEffect(() => {
     const start = performance.now()
@@ -28,6 +28,8 @@ export function Splash({ onDone }: { onDone: () => void }) {
         exit={{ y: '-100%' }}
         transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }}
       >
+        {/* Byte stands here while loading (rendered by the companion, above this layer) */}
+        {robot ? <div data-robot-slot="splash" className="h-[200px] w-[180px] md:h-[270px] md:w-[240px] 2xl:h-[340px] 2xl:w-[300px]" /> : (
         <motion.div
           initial={{ scale: 0, rotate: -90 }}
           animate={{ scale: 1, rotate: 0 }}
@@ -36,6 +38,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
         >
           K
         </motion.div>
+        )}
         <div className="mt-8 flex overflow-hidden text-3xl font-semibold tracking-tight md:text-5xl" aria-label={NAME}>
           {NAME.split('').map((c, i) => (
             <motion.span key={i} aria-hidden initial={{ y: '110%' }} animate={{ y: 0 }} transition={{ delay: 0.25 + i * 0.035, duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="inline-block">
